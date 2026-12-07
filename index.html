@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=2.3">
+  <link rel="stylesheet" href="css/styles.css?v=2.4">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
@@ -13,7 +13,9 @@
   <script defer src="js/shared.js?v=2.2"></script>
   <script defer src="js/calendar-core.js?v=2.3"></script>
   <script defer src="js/calendar.js?v=2.3"></script>
-  <script defer src="js/auth.js?v=2.3"></script>
+  <script defer src="js/finance-core.js?v=2.4"></script>
+  <script defer src="js/finance.js?v=2.4"></script>
+  <script defer src="js/auth.js?v=2.4"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -33,6 +35,7 @@
       <a href="#tareas" data-nav="tareas"><span aria-hidden="true">☑</span> Tareas</a>
       <a href="#calendario" data-nav="calendario"><span aria-hidden="true">▦</span> Calendario</a>
       <a href="#pareja" data-nav="pareja"><span aria-hidden="true">♡</span> En pareja</a>
+      <a href="#finanzas" data-nav="finanzas"><span aria-hidden="true">$</span> Finanzas</a>
       <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
     </nav>
     <div class="sidebar-footer">Tus datos se guardan en Supabase.<br><a href="#personal">Copias de seguridad →</a></div>
@@ -101,10 +104,21 @@
       <p class="muted">Actualiza para recibir los cambios del otro dispositivo. Cada registro se guarda por separado.</p>
       <button id="shared-export" disabled>Descargar copia compartida JSON</button>
     </section>
+    <section id="finanzas" class="view" aria-labelledby="fin-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">ORGANIZACIÓN ECONÓMICA · COP</p><h1 id="fin-title">Finanzas</h1><p>Registra lo que recibes, gastas y quieres ahorrar.</p></div><button id="fin-refresh">Actualizar</button></div>
+      <div class="panel fin-controls"><div class="fields"><label>Espacio<select id="fin-scope"><option value="private">Mis finanzas (privadas)</option><option value="shared">Finanzas del hogar (ambos)</option></select></label><label>Mes de consulta<input type="month" id="fin-month" min="1900-01" max="2100-12" required></label></div><p id="fin-status" role="status" aria-live="polite" class="muted">Conectando…</p></div>
+      <div class="metrics fin-metrics"><div class="metric"><span>Ingresos del mes</span><strong id="fin-income">—</strong></div><div class="metric"><span>Gastos del mes</span><strong id="fin-expenses">—</strong></div><div class="metric"><span>Balance del mes</span><strong id="fin-balance">—</strong><small>Ingresos menos gastos registrados</small></div></div>
+      <div class="shared-tabs" aria-label="Herramientas financieras"><button data-fin-tab="transactions" aria-pressed="true">Movimientos</button><button data-fin-tab="budgets" aria-pressed="false">Presupuestos</button><button data-fin-tab="bills" aria-pressed="false">Obligaciones</button><button data-fin-tab="goals" aria-pressed="false">Metas</button></div>
+      <div class="panel fin-list-panel"><div class="section-head"><div><h2 id="fin-list-title">Movimientos</h2><p id="fin-hint" class="muted"></p></div><button id="fin-new" class="primary" disabled>+ Añadir</button></div>
+      <form id="fin-form" class="editor fin-form" hidden><h3 id="fin-form-title">Nuevo registro</h3><p id="fin-form-scope" class="muted"></p><div class="fields"><label>Tipo<select id="fin-kind"><option value="income">Ingreso</option><option value="expense">Gasto</option><option value="budget">Presupuesto</option><option value="bill">Obligación mensual</option><option value="goal">Meta de ahorro</option></select></label><label>Categoría<select id="fin-category"></select></label></div><label>Nombre o concepto<input id="fin-name" required maxlength="200"></label><div class="fields"><label><span id="fin-amount-label">Monto (COP)</span><input id="fin-amount" type="number" min="1" max="1000000000000" step="1" required></label><label id="fin-saved-label" hidden>Ahorrado hasta hoy (COP)<input id="fin-saved" type="number" min="0" max="1000000000000" step="1" value="0"></label><label id="fin-date-label"><span id="fin-date-caption">Fecha</span><input id="fin-date" type="date" min="1900-01-01" max="2100-12-31"></label></div><label>Notas (opcional)<textarea id="fin-notes" maxlength="4000" rows="3"></textarea></label><div class="actions"><button type="submit" class="primary">Guardar</button><button id="fin-cancel" type="button">Cancelar</button></div></form>
+      <div id="fin-list"></div></div>
+      <div class="panel fin-chart"><h2>Distribución de gastos</h2><p class="muted">Gastos registrados del mes y espacio seleccionados.</p><div id="fin-chart"></div></div>
+      <div class="actions"><button id="fin-export" disabled>Exportar respaldo financiero JSON</button></div><p class="muted">El respaldo contiene todo el historial del espacio seleccionado. Las obligaciones y metas son recordatorios y no modifican el balance. No guardes contraseñas, números de tarjeta ni datos bancarios sensibles.</p>
+    </section>
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
-      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos del calendario y los registros compartidos tienen su propia exportación en Calendario y En pareja. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
+      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos y finanzas tienen su propia exportación en Calendario, En pareja y Finanzas. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
     </section>
     <section id="quijote" class="view" hidden><div class="page-head"><div><p class="eyebrow">DIARIO DE LECTURA</p><h1>Don Quijote de la Mancha</h1><p>126 capítulos · 18 semanas · Miguel de Cervantes</p></div><a class="button-link" href="#lecturas">Volver a lecturas</a></div><div class="panel"><h2 id="q-count">0 / 126</h2><progress class="progress" id="q-progress" max="126" value="0"></progress><p id="q-pending"></p><div class="actions"><button id="q-export">Exportar diario</button><button id="q-import">Importar diario</button><button id="q-reset" class="danger">Reiniciar diario</button><input type="file" id="q-file" accept=".json,application/json" hidden></div></div><div id="q-weeks" class="q-weeks"></div><div class="dashboard-grid"><article class="panel"><h2>Mis notas</h2><textarea id="q-notes" rows="8" placeholder="Palabras, frases y reflexiones…"></textarea></article><article class="panel"><h2>Compartir mi avance</h2><button id="q-copy" class="primary">Copiar resumen para ChatGPT</button><textarea id="q-summary" rows="8" readonly></textarea></article></div></section>
     <footer>Nuestro espacio · Hecho para crecer contigo.</footer>

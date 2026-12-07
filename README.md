@@ -99,3 +99,24 @@ La lista se actualiza al entrar al módulo, después de guardar y al pulsar Actu
 
 ## Pruebas de desarrollo
 Se comprueban sintaxis JavaScript, referencias HTML, y lógica de interfaz con cliente simulado. No se ha ejecutado la migración en Supabase real ni probado la interfaz en un navegador real. Antes de usar datos importantes, realiza las pruebas anteriores.
+
+## V2.4 — Finanzas personales y del hogar
+
+### Instalación sobre V2.3
+1. Exportar los dos perfiles, el espacio compartido y los eventos del calendario. Cerrar las pestañas anteriores.
+2. En SQL Editor de Supabase ejecutar `sql/05-finanzas.sql` una sola vez como administrador. Comprobar `finance_items` con RLS activo. No ejecutar 01–04 nuevamente.
+3. Subir `index.html`, `README.md`, `css/styles.css`, `js/app.js`, `js/auth.js`, `js/finance-core.js` y `js/finance.js`, conservando las rutas. No subir SQL, ZIP o respaldos personales. No cambiar las claves ni usuarios.
+4. Esperar el despliegue y recargar con Ctrl+F5. Entrar a Finanzas.
+5. Probar ambos perfiles con registros ficticios antes de introducir datos reales: crear un movimiento privado, comprobar desde el otro perfil que no aparece; crear uno compartido y comprobar que ambos pueden verlo y editarlo. También probar acceso anónimo y consultas directas autenticadas (RLS, no solo ocultación de interfaz).
+
+### Uso
+- El selector separa finanzas personales de finanzas del hogar. No se suman entre sí. Cada movimiento se registra en un único ámbito; no hay transferencias automáticas.
+- Ingresos y gastos se contabilizan en el mes de su fecha. El balance no equivale al saldo bancario acumulado. Montos enteros COP de 1 a 1.000.000.000.000.
+- Presupuestos: un límite por categoría y mes en cada ámbito. El día seleccionado se convierte en el primer día de ese mes.
+- Obligaciones: monto previsto mensual a partir de la primera fecha. Si el día no existe en un mes, vence el último día. No genera un gasto ni registra pagos automáticamente; introducir un movimiento real cuando se pague. No hay control de obligaciones pagadas ni final de repetición.
+- Metas: monto objetivo y ahorro acumulado manual. No altera el balance; la fecha objetivo es opcional.
+- La exportación JSON incluye todos los meses del ámbito seleccionado, no solo el mes visible. No existe importación desde la interfaz para este módulo. Guardar las copias en privado. No almacenar claves, contraseñas, tarjetas ni datos bancarios sensibles.
+- Actualizar recarga la información; no hay sincronización instantánea. La revisión por registro impide sobreescritura silenciosa desde esta interfaz. La visibilidad y tipo de un registro no se pueden editar. Los miembros pueden editar y eliminar los registros compartidos.
+
+### Seguridad y pruebas
+`finance_items` utiliza RLS y privilegios de columna: el propietario y ámbito no son modificables desde el cliente; los datos compartidos requieren pertenencia a `couple_members`. La consola de administración puede acceder a los datos. Se comprobó sintaxis JS, cálculos puros con Node y la interfaz en Chromium con cliente simulado (creación, gráficos, metas, cambio de ámbito, conflicto, móvil, limpieza al salir). No se ejecutó la migración en Supabase real ni se verificaron las políticas con cuentas reales. El acceso efectivo debe probarse antes de registrar datos financieros. No hay conexión a bancos, ni pagos, ni notificaciones, ni importación de respaldo financiero.
