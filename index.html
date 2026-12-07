@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi espacio personal</title>
+  <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#inicio"><span class="brand-mark">m.</span><span>Mi espacio<small>DIARIO PERSONAL</small></span></a>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio" data-nav="inicio"><span aria-hidden="true">⌂</span> Inicio</a>
+      <a href="#lecturas" data-nav="lecturas"><span aria-hidden="true">▤</span> Lecturas</a>
+      <a href="#tareas" data-nav="tareas"><span aria-hidden="true">☑</span> Tareas</a>
+      <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
+    </nav>
+    <div class="sidebar-footer">Tus datos se guardan en este navegador.<br><a href="#personal">Copias de seguridad →</a></div>
+  </aside>
+  <main>
+    <header class="topbar"><span>MI CUADERNO DIGITAL</span><time id="today"></time></header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="inicio" class="view" aria-labelledby="home-title">
+      <div class="hero"><div><p class="eyebrow">TU PANEL PERSONAL</p><h1 id="home-title">Hola, Carlos.</h1><p>Un lugar para leer, organizar tus días y avanzar a tu ritmo.</p></div><div class="hero-art" aria-hidden="true"><span>01</span><i></i><i></i><i></i></div></div>
+      <div class="metrics">
+        <a class="metric" href="#lecturas"><span>Libros en lectura</span><strong id="stat-books">0</strong><small>Ver biblioteca →</small></a>
+        <a class="metric" href="#tareas"><span>Tareas pendientes</span><strong id="stat-tasks">0</strong><small>Ver planificador →</small></a>
+        <a class="metric" href="#tareas"><span>Tareas completadas</span><strong id="stat-done">0</strong><small>Un paso a la vez</small></a>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel"><div class="section-head"><div><p class="eyebrow">LECTURA</p><h2>Continúa tu aventura</h2></div><a href="#lecturas">Biblioteca →</a></div><div id="home-book"></div></article>
+        <article class="panel"><div class="section-head"><div><p class="eyebrow">ORGANIZACIÓN</p><h2>Próximas tareas</h2></div><a href="#tareas">Ver todas →</a></div><div id="home-tasks"></div></article>
+      </div>
+    </section>
+    <section id="lecturas" class="view" aria-labelledby="books-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">TU BIBLIOTECA</p><h1 id="books-title">Registros de lectura</h1><p>Conserva tus notas y el progreso de cada libro.</p></div><button id="new-book" class="primary">+ Añadir libro</button></div>
+      <form id="book-form" class="panel editor" hidden><h2 id="book-form-title">Nuevo libro</h2><input type="hidden" id="book-id"><div class="fields"><label>Título<input id="book-title" required maxlength="160"></label><label>Autor<input id="book-author" maxlength="120"></label><label>Unidad<select id="book-unit"><option value="capítulos">Capítulos</option><option value="páginas">Páginas</option></select></label><label>Total<input id="book-total" type="number" required min="1" max="100000" value="100"></label><label>Leídos<input id="book-read" type="number" required min="0" max="100000" value="0"></label></div><label>Notas de lectura<textarea id="book-notes" rows="4" maxlength="50000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar libro</button><button type="button" id="cancel-book">Cancelar</button></div></form>
+      <div class="books-grid" id="books-list"></div>
+    </section>
+    <section id="tareas" class="view" aria-labelledby="tasks-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">TU ORGANIZACIÓN</p><h1 id="tasks-title">Planificador de tareas</h1><p>Organiza prioridades y fechas sin perder de vista lo importante.</p></div><button class="primary" id="new-task">+ Nueva tarea</button></div>
+      <form id="task-form" class="panel editor" hidden><h2 id="task-form-title">Nueva tarea</h2><input type="hidden" id="task-id"><label>Tarea<input id="task-title" required maxlength="200" placeholder="Ej. Estudiar inglés"></label><div class="fields"><label>Categoría<select id="task-category"><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label><label>Prioridad<select id="task-priority"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></label><label>Fecha límite<input id="task-date" type="date"></label></div><label>Detalles<textarea id="task-notes" rows="3" maxlength="10000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar tarea</button><button type="button" id="cancel-task">Cancelar</button></div></form>
+      <div class="panel"><div class="filters"><label>Estado<select id="task-filter"><option value="pending">Pendientes</option><option value="all">Todas</option><option value="done">Completadas</option><option value="overdue">Vencidas</option></select></label><label>Categoría<select id="category-filter"><option value="all">Todas</option><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label></div><div id="task-list"></div></div>
+    </section>
+    <section id="personal" class="view" aria-labelledby="personal-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
+      <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
+      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los datos no se sincronizan automáticamente ni se suben a GitHub. No publiques tus copias JSON ni guardes información sensible.</p></article>
+    </section>
+    <footer>Mi espacio personal · Hecho para crecer contigo.</footer>
+  </main>
+</body>
+</html>
