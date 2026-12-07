@@ -120,3 +120,23 @@ Se comprueban sintaxis JavaScript, referencias HTML, y lógica de interfaz con c
 
 ### Seguridad y pruebas
 `finance_items` utiliza RLS y privilegios de columna: el propietario y ámbito no son modificables desde el cliente; los datos compartidos requieren pertenencia a `couple_members`. La consola de administración puede acceder a los datos. Se comprobó sintaxis JS, cálculos puros con Node y la interfaz en Chromium con cliente simulado (creación, gráficos, metas, cambio de ámbito, conflicto, móvil, limpieza al salir). No se ejecutó la migración en Supabase real ni se verificaron las políticas con cuentas reales. El acceso efectivo debe probarse antes de registrar datos financieros. No hay conexión a bancos, ni pagos, ni notificaciones, ni importación de respaldo financiero.
+
+## V3.0 — Hábitos y desarrollo personal
+
+### Instalación desde V2.4
+1. Exporta ambos perfiles, el espacio compartido, el calendario y ambos ámbitos financieros. Conserva las copias en privado. Cierra sesión y las pestañas antiguas.
+2. Ejecuta únicamente `sql/06-habitos.sql` una vez en SQL Editor de Supabase. Comprueba `habits` con RLS activo. No se modifican las tablas previas.
+3. Sube `index.html`, `README.md`, `css/styles.css`, `js/app.js`, `js/auth.js`, `js/habits-core.js` y `js/habits.js` a las mismas rutas del repositorio. No subas SQL ni copias de datos. No cambies la configuración Supabase.
+4. Tras el despliegue, recarga con Ctrl+F5. Abre Hábitos. Prueba con registros ficticios antes de introducir información privada. Verifica el resto de módulos.
+
+### Uso
+- Crea un hábito con categoría, unidad (minutos, páginas, sesiones o veces), meta entera positiva, fecha inicial y días de la semana. Para actividades binarias usa 1 vez. No hay rutinas precargadas.
+- Selecciona un día programado (hoy o anterior), introduce la cantidad total del día, notas opcionales y pulsa Guardar registro. Una entrada diaria por hábito; Guardar reemplaza esa entrada, no suma. Cumplir meta guarda al menos la meta; no sustituye una cantidad superior válida.
+- Una meta está cumplida si la cantidad alcanza el objetivo. Los informes cuentan solo días programados hasta hoy, incluido el día actual; horas de estudio son minutos de hábitos de categoría Estudio divididos por 60. Los días de descanso no cuentan. Si no hay metas programadas, el porcentaje no aplica.
+- Racha: número de fechas programadas consecutivas cumplidas; el día actual pendiente no rompe la racha hasta que termina. Para un hábito finalizado, se muestra la racha al finalizar. El mapa anual permite seleccionar una fecha; desplaza horizontalmente en pantallas pequeñas.
+- Los horarios, meta, unidad y fecha inicial no se modifican después de crear para conservar el historial. Se pueden editar nombre y categoría (reclasifica todo el historial). Finalizar hoy conserva el historial e incluye hoy; puedes crear una nueva definición. Eliminar borra la fila y sus registros tras confirmación.
+- Pulsa Actualizar para consultar cambios de otro dispositivo. Las revisiones detectan ediciones simultáneas sobre el mismo hábito, incluso si son de días distintos. Guarda cada formulario antes de cambiar fecha o salir. No hay sincronización en tiempo real ni conexión automática con el calendario, lecturas o entrenamientos externos.
+- Exportar JSON incluye todos tus hábitos y registros, incluidos finalizados; no existe importación desde la interfaz. El resto de módulos tiene sus propios respaldos.
+
+### Seguridad y pruebas
+`habits` tiene RLS por propietario y permisos de columna; el cliente no puede cambiar propietario, fecha inicial, meta, unidad o días. Cada fila guarda sus registros diarios en JSONB y tiene una revisión actualizada por trigger. La consola de administración puede consultar los datos. No es una base cifrada de extremo a extremo. Se comprobó sintaxis, referencias HTML, cálculo de rachas, fechas bisiestas, cumplimiento parcial, horas y fecha final, y pruebas de Chromium con cliente simulado (creación, registro, completar meta, conflicto, separación simulada y ancho móvil). No se ejecutó SQL en Supabase real ni se probaron las políticas con las cuentas reales. No se desplegó en GitHub.

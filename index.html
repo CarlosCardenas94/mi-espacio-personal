@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=2.4">
+  <link rel="stylesheet" href="css/styles.css?v=3.0">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
@@ -15,7 +15,9 @@
   <script defer src="js/calendar.js?v=2.3"></script>
   <script defer src="js/finance-core.js?v=2.4"></script>
   <script defer src="js/finance.js?v=2.4"></script>
-  <script defer src="js/auth.js?v=2.4"></script>
+  <script defer src="js/habits-core.js?v=3.0"></script>
+  <script defer src="js/habits.js?v=3.0"></script>
+  <script defer src="js/auth.js?v=3.0"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -36,6 +38,7 @@
       <a href="#calendario" data-nav="calendario"><span aria-hidden="true">▦</span> Calendario</a>
       <a href="#pareja" data-nav="pareja"><span aria-hidden="true">♡</span> En pareja</a>
       <a href="#finanzas" data-nav="finanzas"><span aria-hidden="true">$</span> Finanzas</a>
+      <a href="#habitos" data-nav="habitos"><span aria-hidden="true">◎</span> Hábitos</a>
       <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
     </nav>
     <div class="sidebar-footer">Tus datos se guardan en Supabase.<br><a href="#personal">Copias de seguridad →</a></div>
@@ -115,10 +118,19 @@
       <div class="panel fin-chart"><h2>Distribución de gastos</h2><p class="muted">Gastos registrados del mes y espacio seleccionados.</p><div id="fin-chart"></div></div>
       <div class="actions"><button id="fin-export" disabled>Exportar respaldo financiero JSON</button></div><p class="muted">El respaldo contiene todo el historial del espacio seleccionado. Las obligaciones y metas son recordatorios y no modifican el balance. No guardes contraseñas, números de tarjeta ni datos bancarios sensibles.</p>
     </section>
+    <section id="habitos" class="view" aria-labelledby="hab-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">DESARROLLO PERSONAL · V3.0</p><h1 id="hab-title">Mis hábitos</h1><p>Construye constancia, un día a la vez. Tu registro es privado.</p></div><div class="actions"><button id="hab-refresh">Actualizar</button><button id="hab-export" disabled>Exportar JSON</button><button id="hab-new" class="primary" disabled>+ Nuevo hábito</button></div></div>
+      <p id="hab-status" role="status" class="muted" aria-live="polite"></p>
+      <form id="hab-form" class="panel editor" hidden><h2 id="hab-form-title">Nuevo hábito</h2><label>Nombre<input id="hab-name" required maxlength="160" placeholder="Estudiar inglés"></label><div class="fields"><label>Categoría<select id="hab-category"><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Trabajo</option><option>Personal</option><option>Otro</option></select></label><label>Unidad<select id="hab-unit"><option>minutos</option><option>páginas</option><option>sesiones</option><option>veces</option></select></label><label>Meta por día programado<input type="number" id="hab-target" required min="1" max="100000" value="1" step="1"></label><label>Fecha inicial<input type="date" id="hab-start" required min="1900-01-01" max="2100-12-31"></label></div><fieldset id="hab-weekdays"><legend>Días de la semana</legend><div class="hab-weekdays"><label><input type="checkbox" value="1" checked> Lun</label><label><input type="checkbox" value="2" checked> Mar</label><label><input type="checkbox" value="3" checked> Mié</label><label><input type="checkbox" value="4" checked> Jue</label><label><input type="checkbox" value="5" checked> Vie</label><label><input type="checkbox" value="6" checked> Sáb</label><label><input type="checkbox" value="7" checked> Dom</label></div></fieldset><p class="muted">La unidad, meta, días y fecha inicial quedan fijos para conservar el historial. Puedes finalizar el hábito y crear otro si cambia tu rutina.</p><div class="actions"><button class="primary" type="submit">Guardar hábito</button><button type="button" id="hab-cancel">Cancelar</button></div></form>
+      <div class="panel hab-panel"><div class="section-head"><div><h2>Registro diario</h2><p>Guarda la cantidad realizada y una reflexión opcional.</p></div><div class="hab-date-controls"><button id="hab-prev" aria-label="Día anterior">‹</button><input id="hab-date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Fecha del registro"><button id="hab-next" aria-label="Día siguiente">›</button><button id="hab-today">Hoy</button></div></div><div id="hab-daily"></div></div>
+      <div class="panel hab-panel"><div class="section-head"><div><h2>Estadísticas de cumplimiento</h2><p>Las fechas futuras no cuentan. Periodos según el día seleccionado arriba.</p></div><label>Periodo<select id="hab-period"><option value="week">Semana</option><option value="month">Mes</option><option value="year">Año</option></select></label></div><p id="hab-period-label" class="muted"></p><div class="metrics hab-metrics"><div class="metric"><span>Metas cumplidas / programadas</span><strong id="hab-completed">—</strong></div><div class="metric"><span>Cumplimiento</span><strong id="hab-rate">—</strong></div><div class="metric"><span>Horas de estudio</span><strong id="hab-study">—</strong></div></div><div id="hab-breakdown"></div></div>
+      <div class="panel hab-panel"><div class="section-head"><div><h2 id="hab-heat-title">Mapa de constancia</h2><p>Selecciona un día para consultar su registro. Año de la fecha elegida.</p></div></div><div class="hab-heat-scroll"><div id="hab-heat" class="hab-heat" aria-label="Mapa anual de cumplimiento"></div></div><div class="hab-legend"><span>Sin actividad programada</span><i data-level="none"></i><span>0%</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><span>100%</span></div></div>
+      <div class="panel hab-panel"><div class="section-head"><div><h2>Mis hábitos y rachas</h2><p>Las rachas cuentan días programados consecutivos, no días de descanso.</p></div></div><div id="hab-list"></div></div>
+    </section>
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
-      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos y finanzas tienen su propia exportación en Calendario, En pareja y Finanzas. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
+      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos, finanzas y hábitos tienen su propia exportación en Calendario, En pareja, Finanzas y Hábitos. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
     </section>
     <section id="quijote" class="view" hidden><div class="page-head"><div><p class="eyebrow">DIARIO DE LECTURA</p><h1>Don Quijote de la Mancha</h1><p>126 capítulos · 18 semanas · Miguel de Cervantes</p></div><a class="button-link" href="#lecturas">Volver a lecturas</a></div><div class="panel"><h2 id="q-count">0 / 126</h2><progress class="progress" id="q-progress" max="126" value="0"></progress><p id="q-pending"></p><div class="actions"><button id="q-export">Exportar diario</button><button id="q-import">Importar diario</button><button id="q-reset" class="danger">Reiniciar diario</button><input type="file" id="q-file" accept=".json,application/json" hidden></div></div><div id="q-weeks" class="q-weeks"></div><div class="dashboard-grid"><article class="panel"><h2>Mis notas</h2><textarea id="q-notes" rows="8" placeholder="Palabras, frases y reflexiones…"></textarea></article><article class="panel"><h2>Compartir mi avance</h2><button id="q-copy" class="primary">Copiar resumen para ChatGPT</button><textarea id="q-summary" rows="8" readonly></textarea></article></div></section>
     <footer>Nuestro espacio · Hecho para crecer contigo.</footer>
