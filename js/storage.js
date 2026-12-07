@@ -17,10 +17,11 @@
         if (!Array.isArray(b.parts) || b.parts.length < 1 || b.parts.length > 100) throw Error('Partes del libro inválidas.');
         book.parts = b.parts.map(p => {
           if (!p || !str(p.name,160) || !p.name.trim() || !Number.isInteger(p.total) || p.total < 1 || p.total > 100000 || !Number.isInteger(p.read) || p.read < 0 || p.read > p.total) throw Error('Una parte del libro es inválida.');
-          return {name:p.name,total:p.total,read:p.read};
+          return {name:p.name,total:p.total,read:p.read,...(p.journal!==undefined?{journal:Reading.validate(p.journal,p.total,p.read)}:{})};
         });
         if (book.parts.reduce((n,p)=>n+p.total,0)!==b.total || book.parts.reduce((n,p)=>n+p.read,0)!==b.read) throw Error('Los totales de las partes no coinciden.');
       }
+      if(b.journal!==undefined){if(book.parts)throw Error("Diario general incompatible con las partes.");book.journal=Reading.validate(b.journal,b.total,b.read);}
       return book;
     });
     const tasks = s.tasks.map(t => {
@@ -45,12 +46,12 @@
   function load(){assertActive();return clone(state);}
   function quijote(){assertActive();return clone(q);}
   function hasQuijote(){return hasQ;}
-  function exportAll(s=state){assertActive();return {version:2,application:'mi-espacio-personal',data:validState(s),quijote:validQuijote(q),hasQuijote:hasQ};}
+  function exportAll(s=state){assertActive();return {version:3,application:'mi-espacio-personal',data:validState(s),quijote:validQuijote(q),hasQuijote:hasQ};}
   function payload(){return {data:clone(state),quijote:clone(q),hasQuijote:hasQ};}
   function schedule(){assertActive();dirty=true;status(conflict?'Conflicto: descarga tu copia antes de recargar.':'Cambios pendientes de guardar',conflict);clearTimeout(timer);if(!conflict)timer=setTimeout(()=>flush(),450);}
   function save(s){assertActive();state=validState(s);schedule();}
   function saveQuijote(value){assertActive();q=validQuijote(value);hasQ=true;schedule();}
-  function importAll(d){assertActive();if(!d||![1,2].includes(d.version)||d.application!=='mi-espacio-personal')throw Error('Selecciona una copia de Mi espacio personal.');const next=validState(d.data),nextQ=validQuijote(d.quijote);state=next;q=nextQ;hasQ=typeof d.hasQuijote==='boolean'?d.hasQuijote:true;schedule();return clone(state);}
+  function importAll(d){assertActive();if(!d||![1,2,3].includes(d.version)||d.application!=='mi-espacio-personal')throw Error('Selecciona una copia de Mi espacio personal.');const next=validState(d.data),nextQ=validQuijote(d.quijote);state=next;q=nextQ;hasQ=typeof d.hasQuijote==='boolean'?d.hasQuijote:true;schedule();return clone(state);}
   async function flush(){
     clearTimeout(timer);if(!active||conflict)return false;
     if(running){const ok=await running;return ok&&!dirty;}

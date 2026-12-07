@@ -1,3 +1,44 @@
+# Nuestro espacio · Carlos & Tatiana · V2.2
+
+Diarios dinámicos para libros simples y divididos en partes. Se conserva el diario original de Don Quijote y el espacio compartido de V2.1.
+
+## Actualizar desde V2.1
+
+1. Desde cada perfil, guarda todos los cambios y descarga una copia personal JSON. Desde En pareja exporta también la copia compartida. No publiques respaldos.
+2. Cierra sesión y todas las pestañas de la versión anterior en todos los dispositivos. No vuelvas a guardar desde una pestaña con V2.1: su formato no conserva las nuevas marcas y reflexiones.
+3. Descomprime el ZIP de actualización y sube a la raíz del repositorio: `index.html`, `css/styles.css`, `js/app.js`, `js/auth.js`, `js/storage.js`, el nuevo `js/reading.js` y `README.md`. No reemplaces `js/config.js`, `js/shared.js` ni `lecturas/quijote.html`. No subas los SQL, los respaldos ni los ZIP. Mantén la licencia y los demás archivos.
+4. No se requieren nuevas tablas, SQL, permisos, claves ni cambios en Supabase. Los diarios se guardan dentro del JSONB de `user_data`; la seguridad por usuario y el control de revisiones existentes se mantienen.
+5. Comprueba que Actions finalice correctamente. Abre la página con Ctrl+F5; en celular cierra la pestaña antigua y abre la página de nuevo. En Lecturas cada libro debe tener «Abrir diario». No es necesario importar tu respaldo si los datos aparecen correctamente.
+
+## Uso
+
+- Desde Lecturas, abre el diario de un libro. Si tiene partes, elige una. Marca el número para alternar su estado leído/pendiente; cada página de la cuadrícula muestra hasta 35 unidades.
+- Pulsa «Anotar» debajo del número para escribir una reflexión sobre esa unidad. Las notas se registran automáticamente y «Guardar ahora» fuerza el guardado. Comprueba el indicador «Guardado en la nube» antes de cerrar.
+- Las notas generales son las mismas del formulario de edición del libro. El resumen para ChatGPT incluye las unidades leídas, la próxima pendiente de cada parte y las notas.
+- Los libros anteriores tenían solamente un contador, por lo que se interpretan las primeras N unidades como leídas. Puedes corregir las marcas. Los libros con diario individual mantienen las selecciones exactas. Los botones rápidos +1/−1 marcan la primera unidad pendiente o desmarcan la última unidad leída. Cambiar el contador en el formulario aplica la misma regla.
+- Cambiar el título, el autor o las notas generales conserva el detalle. Cambiar la unidad, el total o la estructura de partes de un libro que ya tiene detalle requiere confirmar que se borrarán las marcas y reflexiones por unidad de ese libro; exporta un respaldo antes. Se conservan las cantidades que indiques y las notas generales. El diario original de Don Quijote conserva su diseño, marcas y notas previas.
+- Las copias nuevas usan formato version 3; la V2.2 puede importar copias de versiones 1, 2 y 3. No vuelvas a una versión anterior después de introducir notas por unidad: no reconoce el nuevo formato. La exportación personal no incluye registros compartidos.
+- Máximo 10.000 caracteres por reflexión, 200.000 caracteres de reflexiones por parte (o libro simple), y 50.000 caracteres en notas generales. Continúan los límites de la biblioteca anterior. La sincronización usa guardado en la nube y recarga, no Realtime.
+
+## Pruebas después del despliegue
+
+1. Verifica los libros y notas previos de ambos perfiles, sin importar la copia si están correctos.
+2. Abre la Divina Comedia (o añade un libro de prueba dividido). Marca cantos no consecutivos y cambia de parte. Comprueba el total.
+3. Anota un canto, guarda, recarga y verifica que las notas persistan. Edita únicamente el título de un libro de prueba y comprueba que las marcas se conservan.
+4. Crea un libro simple de 80 páginas, avanza hasta la segunda página de la cuadrícula y marca la página 40. Prueba el resumen y exporta una copia nueva.
+5. Abre el diario de Don Quijote y el módulo En pareja; verifica que la información permanece intacta. Comprueba las tareas privadas.
+6. Inicia sesión en otro dispositivo con la misma cuenta y recarga: confirma que los cambios aparecen. Desde la otra cuenta comprueba que no aparecen las notas privadas. Prueba con datos ficticios antes de confiar información importante.
+
+## Pruebas de desarrollo
+
+Sintaxis JavaScript, IDs HTML y pruebas interactivas de Chromium con HTML/CSS/JS cargados directamente y almacenamiento simulado: marcas no consecutivas, notas por unidad, progreso de partes, reconstrucción desde datos guardados, edición de título, incremento rápido, paginación, importación/exportación, diario de Don Quijote, entrada al módulo compartido y ancho móvil. No se ha conectado a Supabase real ni desplegado en GitHub; el entorno bloquea la navegación a un servidor local. Las pruebas de autenticación, RLS y sincronización reales se deben realizar en la página publicada.
+
+---
+
+## Historial: configuración de V2.1 (solo referencia)
+
+No repitas la migración de V2.1 si ya está funcionando.
+
 # Nuestro espacio · Carlos & Tatiana · V2.1
 Actualización incremental de V2.0. Añade tareas del hogar, lista de compras y planes en pareja. Conserva datos personales y autenticación. No requiere crear otro proyecto Supabase.
 

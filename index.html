@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=2.1">
+  <link rel="stylesheet" href="css/styles.css?v=2.2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="js/config.js?v=2.1"></script>
-  <script defer src="js/storage.js?v=2.1"></script>
-  <script defer src="js/shared.js?v=2.1"></script>
-  <script defer src="js/auth.js?v=2.1"></script>
+  <script defer src="js/config.js?v=2.2"></script>
+  <script defer src="js/reading.js?v=2.2"></script>
+  <script defer src="js/storage.js?v=2.2"></script>
+  <script defer src="js/shared.js?v=2.2"></script>
+  <script defer src="js/auth.js?v=2.2"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -59,6 +60,13 @@
         <label>Notas de lectura<textarea id="book-notes" rows="4" maxlength="50000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar libro</button><button type="button" id="cancel-book">Cancelar</button></div>
       </form>
       <div class="actions"><button id="enable-quijote" hidden>+ Añadir diario de Don Quijote</button></div><div class="books-grid" id="books-list"></div>
+    </section>
+    <section id="diario" class="view" aria-labelledby="journal-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">DIARIO DE LECTURA</p><h1 id="journal-title">Mi lectura</h1><p id="journal-author"></p></div><a class="button-link" href="#lecturas">← Volver a lecturas</a></div>
+      <div class="panel journal-overview"><h2 id="journal-total"></h2><progress id="journal-progress" class="progress" value="0" max="1"></progress><p id="journal-hint" class="muted"></p><label id="journal-part-label">Parte<select id="journal-part"></select></label><p id="journal-part-progress"></p></div>
+      <div class="panel journal-board"><div class="section-head"><div><h2>Mi avance</h2><p>Marca una unidad cuando termines de leerla. Elige «Anotar» para escribir sobre ella.</p></div><button id="journal-next" type="button">Ir a la próxima pendiente</button></div><div class="journal-pagination"><button id="journal-prev" type="button">← Anterior</button><span id="journal-range" aria-live="polite"></span><button id="journal-forward" type="button">Siguiente →</button></div><div id="journal-grid" class="journal-grid"></div></div>
+      <div class="dashboard-grid journal-panels"><article class="panel"><h2 id="journal-note-title">Notas por unidad</h2><p>Selecciona una unidad del tablero. Tus notas se guardan automáticamente.</p><label>Reflexión<textarea id="journal-note" rows="8" maxlength="10000" disabled></textarea></label><button id="journal-save-note" class="primary" disabled>Guardar ahora</button><p id="journal-note-status" class="muted" role="status"></p></article><article class="panel"><h2>Notas generales</h2><label>Ideas sobre todo el libro<textarea id="journal-general" rows="8" maxlength="50000"></textarea></label><button id="journal-save-general" class="primary">Guardar ahora</button></article></div>
+      <article class="panel journal-share"><h2>Compartir mi avance</h2><p>Prepara un resumen con tus reflexiones para conversar sin spoilers.</p><button id="journal-copy" type="button">Copiar resumen para ChatGPT</button><textarea id="journal-summary" rows="6" readonly aria-label="Resumen de lectura"></textarea></article>
     </section>
     <section id="tareas" class="view" aria-labelledby="tasks-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ORGANIZACIÓN</p><h1 id="tasks-title">Planificador de tareas</h1><p>Organiza prioridades y fechas sin perder de vista lo importante.</p></div><button class="primary" id="new-task">+ Nueva tarea</button></div>

@@ -15,7 +15,7 @@
     const row=result.data;if(!row||!['Carlos','Tatiana'].includes(row.display_name))throw Error('La cuenta no tiene perfil asignado. Ejecuta 02-perfiles.sql.');
     if(expected&&row.display_name!==expected)throw Error('Esta cuenta corresponde a otro perfil. Selecciona el perfil correcto.');
     await Store.init(db,row);window.activeProfile=row.display_name;$('profile-name').textContent=row.display_name;$('home-title').textContent=`Hola, ${row.display_name}.`;
-    const script=document.createElement('script');script.src='js/app.js?v=2.1';
+    const script=document.createElement('script');script.src='js/app.js?v=2.2';
     await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('No se pudo cargar el panel.'));document.body.append(script);});
     $('password').value='';$('email').value='';opened=true;$('gate').hidden=true;$('private-app').hidden=false;window.Shared?.init(db,user.id);
   }
