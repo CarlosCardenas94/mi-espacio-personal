@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=2.0">
+  <link rel="stylesheet" href="css/styles.css?v=2.1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="js/config.js?v=2.0"></script>
-  <script defer src="js/storage.js?v=2.0"></script>
-  <script defer src="js/auth.js?v=2.0"></script>
+  <script defer src="js/config.js?v=2.1"></script>
+  <script defer src="js/storage.js?v=2.1"></script>
+  <script defer src="js/shared.js?v=2.1"></script>
+  <script defer src="js/auth.js?v=2.1"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -27,6 +28,7 @@
       <a href="#inicio" data-nav="inicio"><span aria-hidden="true">⌂</span> Inicio</a>
       <a href="#lecturas" data-nav="lecturas"><span aria-hidden="true">▤</span> Lecturas</a>
       <a href="#tareas" data-nav="tareas"><span aria-hidden="true">☑</span> Tareas</a>
+      <a href="#pareja" data-nav="pareja"><span aria-hidden="true">♡</span> En pareja</a>
       <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
     </nav>
     <div class="sidebar-footer">Tus datos se guardan en Supabase.<br><a href="#personal">Copias de seguridad →</a></div>
@@ -62,6 +64,16 @@
       <div class="page-head"><div><p class="eyebrow">TU ORGANIZACIÓN</p><h1 id="tasks-title">Planificador de tareas</h1><p>Organiza prioridades y fechas sin perder de vista lo importante.</p></div><button class="primary" id="new-task">+ Nueva tarea</button></div>
       <form id="task-form" class="panel editor" hidden><h2 id="task-form-title">Nueva tarea</h2><input type="hidden" id="task-id"><label>Tarea<input id="task-title" required maxlength="200" placeholder="Ej. Estudiar inglés"></label><div class="fields"><label>Categoría<select id="task-category"><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label><label>Prioridad<select id="task-priority"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></label><label>Fecha límite<input id="task-date" type="date"></label></div><label>Detalles<textarea id="task-notes" rows="3" maxlength="10000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar tarea</button><button type="button" id="cancel-task">Cancelar</button></div></form>
       <div class="panel"><div class="filters"><label>Estado<select id="task-filter"><option value="pending">Pendientes</option><option value="all">Todas</option><option value="done">Completadas</option><option value="overdue">Vencidas</option></select></label><label>Categoría<select id="category-filter"><option value="all">Todas</option><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label></div><div id="task-list"></div></div>
+    </section>
+    <section id="pareja" class="view" aria-labelledby="shared-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">CARLOS &amp; TATIANA · COMPARTIDO</p><h1 id="shared-title">Nuestro espacio en pareja</h1><p>Lo que organicen aquí estará disponible para ambos. Sus datos personales siguen separados.</p></div><button id="shared-refresh">Actualizar</button></div>
+      <p id="shared-status" class="muted" role="status">Conectando…</p>
+      <div class="shared-tabs" aria-label="Herramientas compartidas"><button data-shared-kind="task" aria-pressed="true">Tareas del hogar</button><button data-shared-kind="shopping" aria-pressed="false">Lista de compras</button><button data-shared-kind="plan" aria-pressed="false">Planes en pareja</button></div>
+      <div class="panel shared-panel"><div class="section-head"><div><h2 id="shared-list-title">Tareas del hogar</h2><p id="shared-count" class="muted"></p></div><button class="primary" id="shared-new" disabled>+ Añadir</button></div>
+      <form id="shared-form" class="editor" hidden><h3 id="shared-form-title">Nuevo registro</h3><label>Nombre<input id="shared-name" maxlength="200" required></label><div class="fields"><label id="shared-assignee-label">Responsable<select id="shared-assignee"><option>Ambos</option><option>Carlos</option><option>Tatiana</option></select></label><label id="shared-quantity-label" hidden>Cantidad<input id="shared-quantity" maxlength="80" placeholder="Ej. 2 kg"></label><label id="shared-date-label">Fecha<input id="shared-date" type="date"></label></div><label>Detalles<textarea id="shared-notes" maxlength="4000" rows="3"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar</button><button id="shared-cancel" type="button">Cancelar</button></div></form>
+      <label>Mostrar<select id="shared-filter"><option value="pending">Pendientes</option><option value="all">Todos</option><option value="done">Completados</option></select></label><div id="shared-list"></div></div>
+      <p class="muted">Actualiza para recibir los cambios del otro dispositivo. Cada registro se guarda por separado.</p>
+      <button id="shared-export" disabled>Descargar copia compartida JSON</button>
     </section>
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
