@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mi espacio personal</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css">
-  <script defer src="js/storage.js"></script>
-  <script defer src="js/app.js"></script>
+  <link rel="stylesheet" href="css/styles.css?v=1.1">
+  <script defer src="js/storage.js?v=1.1"></script>
+  <script defer src="js/app.js?v=1.1"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -37,7 +37,14 @@
     </section>
     <section id="lecturas" class="view" aria-labelledby="books-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU BIBLIOTECA</p><h1 id="books-title">Registros de lectura</h1><p>Conserva tus notas y el progreso de cada libro.</p></div><button id="new-book" class="primary">+ Añadir libro</button></div>
-      <form id="book-form" class="panel editor" hidden><h2 id="book-form-title">Nuevo libro</h2><input type="hidden" id="book-id"><div class="fields"><label>Título<input id="book-title" required maxlength="160"></label><label>Autor<input id="book-author" maxlength="120"></label><label>Unidad<select id="book-unit"><option value="capítulos">Capítulos</option><option value="páginas">Páginas</option></select></label><label>Total<input id="book-total" type="number" required min="1" max="100000" value="100"></label><label>Leídos<input id="book-read" type="number" required min="0" max="100000" value="0"></label></div><label>Notas de lectura<textarea id="book-notes" rows="4" maxlength="50000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar libro</button><button type="button" id="cancel-book">Cancelar</button></div></form>
+      <form id="book-form" class="panel editor" hidden>
+        <h2 id="book-form-title">Nuevo libro</h2><input type="hidden" id="book-id">
+        <div class="fields"><label>Título<input id="book-title" required maxlength="160"></label><label>Autor<input id="book-author" maxlength="120"></label></div>
+        <div class="fields"><label>Tipo de libro<select id="book-mode"><option value="simple">Libro simple</option><option value="parts">Dividido en partes</option></select></label><label>Unidad<select id="book-unit"><option value="capítulos">Capítulos</option><option value="páginas">Páginas</option><option value="cantos">Cantos</option></select></label></div>
+        <div id="book-simple" class="fields"><label>Total<input id="book-total" type="number" required min="1" max="100000" value="100"></label><label>Leídos<input id="book-read" type="number" required min="0" max="100000" value="0"></label></div>
+        <div id="book-parts" hidden><h3>Partes del libro</h3><p class="muted">Añade tomos, secciones o partes. El progreso general se calcula automáticamente.</p><div id="part-list"></div><div class="actions"><button type="button" id="add-part">+ Añadir parte</button><button type="button" id="dante-template">Usar plantilla de la Divina Comedia</button></div><p id="parts-total" class="parts-total" aria-live="polite"></p></div>
+        <label>Notas de lectura<textarea id="book-notes" rows="4" maxlength="50000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar libro</button><button type="button" id="cancel-book">Cancelar</button></div>
+      </form>
       <div class="books-grid" id="books-list"></div>
     </section>
     <section id="tareas" class="view" aria-labelledby="tasks-title" hidden>

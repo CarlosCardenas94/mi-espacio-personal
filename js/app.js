@@ -16,21 +16,88 @@
   function link(text, href) { const a=el('a','button-link',text);a.href=href;return a; }
   function empty(text) { return el('p','empty',text); }
   function books() { return [{id:'quijote',title:'Don Quijote de la Mancha',author:'Miguel de Cervantes',unit:'capítulos',total:126,read:Store.quijote().done.length,original:true},...state.books]; }
+  const sumParts = (parts, field) => parts.reduce((n,p)=>n+p[field],0);
+  function updatePart(b,index,delta) {
+    const parts=b.parts.map((p,i)=>i===index?{...p,read:Math.max(0,Math.min(p.total,p.read+delta))}:p);
+    const updated={...b,parts,read:sumParts(parts,'read'),total:sumParts(parts,'total')};
+    if(commit({...state,books:state.books.map(x=>x.id===b.id?updated:x)},'Progreso actualizado.')) { $('book-form').hidden=true; render(); }
+  }
   function bookCard(b, compact=false) {
     const card=el('article',compact?'':'book-card'), info=el('div','book-info'), cover=el('div','book-cover',b.original?'DQ':b.title.slice(0,2).toUpperCase());cover.setAttribute('aria-hidden','true');
     const meta=el('div','book-meta');meta.append(el('h3','',b.title),el('p','',b.author||'Autor sin especificar'));
     const progress=el('progress','progress');progress.max=b.total;progress.value=b.read;progress.setAttribute('aria-label',`Progreso de ${b.title}`);
     meta.append(progress,el('p','',`${b.read} / ${b.total} ${b.unit} · ${Math.round(b.read/b.total*100)}%`));info.append(cover,meta);card.append(info);
+    if(b.parts && !compact) {
+      const list=el('div','book-part-list');
+      b.parts.forEach((p,i)=>{
+        const row=el('section','book-part'), head=el('div','part-head'), text=el('div','part-description');
+        text.append(el('strong','',p.name),el('p','',`${p.read} / ${p.total} ${b.unit} · ${Math.round(p.read/p.total*100)}%`));
+        const actions=el('div','part-actions'), minus=button('−1',()=>updatePart(b,i,-1)), plus=button('+1 leído',()=>updatePart(b,i,1));
+        minus.disabled=p.read===0; plus.disabled=p.read===p.total;
+        minus.setAttribute('aria-label',`Restar uno a ${p.name}`);plus.setAttribute('aria-label',`Añadir uno a ${p.name}`);
+        actions.append(minus,plus);head.append(text,actions);
+        const bar=el('progress','progress');bar.max=p.total;bar.value=p.read;bar.setAttribute('aria-label',`Progreso de ${p.name}`);
+        row.append(head,bar);list.append(row);
+      });card.append(list);
+    }
     const actions=el('div','actions');
     if(b.original)actions.append(link('Abrir diario','lecturas/quijote.html'));
     else if(compact)actions.append(link('Ver biblioteca','#lecturas'));
-    else { if(b.read<b.total)actions.append(button('+1 leído',()=>{if(commit({...state,books:state.books.map(x=>x.id===b.id?{...x,read:Math.min(x.total,x.read+1)}:x)},'Progreso actualizado.'))render();}));actions.append(button('Editar / notas',()=>editBook(b)),button('Eliminar',()=>{if(confirm(`¿Eliminar «${b.title}» y sus notas?`)&&commit({...state,books:state.books.filter(x=>x.id!==b.id)},'Libro eliminado.')){ $('book-form').hidden=true;render(); }},'small danger')); }
+    else { if(!b.parts && b.read<b.total)actions.append(button('+1 leído',()=>{if(commit({...state,books:state.books.map(x=>x.id===b.id?{...x,read:Math.min(x.total,x.read+1)}:x)},'Progreso actualizado.'))render();}));actions.append(button('Editar / notas',()=>editBook(b)),button('Eliminar',()=>{if(confirm(`¿Eliminar «${b.title}» y sus notas?`)&&commit({...state,books:state.books.filter(x=>x.id!==b.id)},'Libro eliminado.')){ $('book-form').hidden=true;render(); }},'small danger')); }
     card.append(actions);return card;
   }
   function renderBooks() { $('books-list').replaceChildren(...books().map(b=>bookCard(b))); }
-  function editBook(b) { const f=$('book-form');f.reset();$('book-form-title').textContent=b?'Editar libro':'Nuevo libro';$('book-id').value=b?.id||'';$('book-title').value=b?.title||'';$('book-author').value=b?.author||'';$('book-unit').value=b?.unit||'capítulos';$('book-total').value=b?.total||100;$('book-read').value=b?.read||0;$('book-notes').value=b?.notes||'';f.hidden=false;$('book-title').focus(); }
+  function partValues() {
+    return [...$('part-list').children].map(row=>({name:row.querySelector('.part-name').value.trim(),total:row.querySelector('.part-total').valueAsNumber,read:row.querySelector('.part-read').valueAsNumber}));
+  }
+  function partsTotal() {
+    const parts=partValues(),total=sumParts(parts,'total'),read=sumParts(parts,'read');
+    $('parts-total').textContent=Number.isFinite(total)&&Number.isFinite(read)?`Total: ${read} / ${total} ${$('book-unit').value}`:'Completa los datos de las partes.';
+  }
+  function addPart(p={name:'',total:1,read:0}) {
+    if($('part-list').children.length>=100){notice('Puedes añadir hasta 100 partes.',true);return;}
+    const row=el('div','part-editor'), fields=el('div','fields');
+    function field(label,cls,value,type,min) {
+      const wrapper=el('label','',label),input=el('input',cls);input.type=type;input.required=true;input.value=value;
+      if(type==='number'){input.min=min;input.max=100000;input.step=1;}else input.maxLength=160;
+      input.oninput=partsTotal;wrapper.append(input);fields.append(wrapper);
+    }
+    field('Nombre de la parte','part-name',p.name,'text');field('Total','part-total',p.total,'number',1);field('Leídos','part-read',p.read,'number',0);
+    const remove=button('Quitar parte',()=>{if($('part-list').children.length===1){notice('Conserva al menos una parte o cambia a libro simple.',true);return;}if(Number(row.querySelector('.part-read').value)>0&&!confirm('¿Quitar esta parte y su progreso?'))return;row.remove();partsTotal();},'small danger');
+    row.append(fields,remove);$('part-list').append(row);partsTotal();
+  }
+  function setBookMode() {
+    const parts=$('book-mode').value==='parts';$('book-simple').hidden=parts;$('book-parts').hidden=!parts;
+    $('book-simple').querySelectorAll('input').forEach(x=>x.disabled=parts);
+    $('part-list').querySelectorAll('input').forEach(x=>x.disabled=!parts);
+    if(parts && !$('part-list').children.length) addPart({name:'Parte 1',total:Number($('book-total').value)||1,read:Number($('book-read').value)||0});
+    partsTotal();
+  }
+  function editBook(b) {
+    const f=$('book-form');f.reset();$('part-list').replaceChildren();$('book-form-title').textContent=b?'Editar libro':'Nuevo libro';$('book-id').value=b?.id||'';$('book-title').value=b?.title||'';$('book-author').value=b?.author||'';$('book-unit').value=b?.unit||'capítulos';$('book-total').value=b?.total||100;$('book-read').value=b?.read||0;$('book-notes').value=b?.notes||'';
+    $('book-mode').value=b?.parts?'parts':'simple';if(b?.parts)b.parts.forEach(addPart);setBookMode();f.hidden=false;$('book-title').focus();
+  }
+  $('book-mode').onchange=()=>{
+    if($('book-mode').value==='simple'&&$('part-list').children.length){const ps=partValues(),total=sumParts(ps,'total'),read=sumParts(ps,'read');if(Number.isFinite(total)&&total>=1)$('book-total').value=total;if(Number.isFinite(read)&&read>=0)$('book-read').value=read;}
+    setBookMode();
+  };
+  $('book-unit').onchange=partsTotal;
+  $('add-part').onclick=()=>addPart();
+  $('dante-template').onclick=()=>{
+    if(($('book-id').value||$('book-title').value||partValues().some(p=>p.read>0))&&!confirm('¿Aplicar la plantilla? Se reemplazarán el título, autor, unidad y las partes del formulario. Las notas generales se conservan.'))return;
+    $('book-title').value='La Divina Comedia';$('book-author').value='Dante Alighieri';$('book-unit').value='cantos';$('book-mode').value='parts';$('part-list').replaceChildren();
+    [{name:'Infierno',total:34,read:0},{name:'Purgatorio',total:33,read:0},{name:'Paraíso',total:33,read:0}].forEach(addPart);setBookMode();
+  };
   $('new-book').onclick=()=>editBook();$('cancel-book').onclick=()=>$('book-form').hidden=true;
-  $('book-form').onsubmit=e=>{e.preventDefault();const total=Number($('book-total').value),read=Number($('book-read').value),title=$('book-title').value.trim();if(!title||read>total){notice('Escribe un título y verifica que lo leído no supere el total.',true);return;}const key=$('book-id').value;const b={id:key||id(),title,author:$('book-author').value.trim(),unit:$('book-unit').value,total,read,notes:$('book-notes').value};if(commit({...state,books:key?state.books.map(x=>x.id===key?b:x):[...state.books,b]},'Libro guardado.')){$('book-form').hidden=true;render();}};
+  $('book-form').onsubmit=e=>{
+    e.preventDefault();const key=$('book-id').value,title=$('book-title').value.trim(),divided=$('book-mode').value==='parts';
+    const parts=divided?partValues():undefined;
+    const total=divided?sumParts(parts,'total'):Number($('book-total').value),read=divided?sumParts(parts,'read'):Number($('book-read').value);
+    if(!title||!Number.isInteger(total)||total<1||total>100000||!Number.isInteger(read)||read<0||read>total||(divided&&(!parts.length||parts.some(p=>!p.name||!Number.isInteger(p.total)||p.total<1||!Number.isInteger(p.read)||p.read<0||p.read>p.total)))){notice('Comprueba el título, los nombres y las cantidades. Lo leído no puede superar el total de cada parte.',true);return;}
+    if(!divided&&state.books.find(b=>b.id===key)?.parts&&!confirm('¿Convertir a libro simple? Se conservará el total leído indicado, pero no el detalle de las partes.'))return;
+    const b={id:key||id(),title,author:$('book-author').value.trim(),unit:$('book-unit').value,total,read,notes:$('book-notes').value,...(divided?{parts}:{})};
+    if(commit({...state,books:key?state.books.map(x=>x.id===key?b:x):[...state.books,b]},'Libro guardado.')){$('book-form').hidden=true;render();}
+  };
   function taskRow(t, compact=false) { const row=el('div',`task-row${t.done?' completed':''}`);const check=el('input');check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label',`Marcar ${t.title} como ${t.done?'pendiente':'completada'}`);check.onchange=()=>{if(commit({...state,tasks:state.tasks.map(x=>x.id===t.id?{...x,done:check.checked}:x)},check.checked?'Tarea completada.':'Tarea reabierta.'))render();else check.checked=t.done;};const body=el('div','task-body');body.append(el('div','task-title',t.title));const meta=el('div','task-meta');meta.append(el('span','priority '+t.priority,`Prioridad ${t.priority}`),el('span','',t.category),el('span',overdue(t)?'overdue':'',`${overdue(t)?'Vencida · ':''}${niceDate(t.date)}`));body.append(meta);if(t.notes&&!compact)body.append(el('p','task-details',t.notes));row.append(check,body);if(!compact){const actions=el('div','task-actions');actions.append(button('Editar',()=>editTask(t)),button('Eliminar',()=>{if(confirm(`¿Eliminar «${t.title}»?`)&&commit({...state,tasks:state.tasks.filter(x=>x.id!==t.id)},'Tarea eliminada.')){$('task-form').hidden=true;render();}},'small danger'));row.append(actions);}return row; }
   function renderTasks() { const filter=$('task-filter').value,cat=$('category-filter').value;const tasks=sorted(state.tasks).filter(t=>(cat==='all'||t.category===cat)&&(filter==='all'||(filter==='done'&&t.done)||(filter==='pending'&&!t.done)||(filter==='overdue'&&overdue(t))));$('task-list').replaceChildren(...(tasks.length?tasks.map(t=>taskRow(t)):[empty('No hay tareas en esta vista. Añade una o cambia los filtros.')])); }
   function editTask(t) {const f=$('task-form');f.reset();$('task-form-title').textContent=t?'Editar tarea':'Nueva tarea';$('task-id').value=t?.id||'';$('task-title').value=t?.title||'';$('task-category').value=t?.category||'Personal';$('task-priority').value=t?.priority||'media';$('task-date').value=t?.date||'';$('task-notes').value=t?.notes||'';f.hidden=false;$('task-title').focus();}
