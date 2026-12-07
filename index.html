@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=2.2">
+  <link rel="stylesheet" href="css/styles.css?v=2.3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
   <script defer src="js/storage.js?v=2.2"></script>
   <script defer src="js/shared.js?v=2.2"></script>
-  <script defer src="js/auth.js?v=2.2"></script>
+  <script defer src="js/calendar-core.js?v=2.3"></script>
+  <script defer src="js/calendar.js?v=2.3"></script>
+  <script defer src="js/auth.js?v=2.3"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -29,6 +31,7 @@
       <a href="#inicio" data-nav="inicio"><span aria-hidden="true">⌂</span> Inicio</a>
       <a href="#lecturas" data-nav="lecturas"><span aria-hidden="true">▤</span> Lecturas</a>
       <a href="#tareas" data-nav="tareas"><span aria-hidden="true">☑</span> Tareas</a>
+      <a href="#calendario" data-nav="calendario"><span aria-hidden="true">▦</span> Calendario</a>
       <a href="#pareja" data-nav="pareja"><span aria-hidden="true">♡</span> En pareja</a>
       <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
     </nav>
@@ -73,6 +76,21 @@
       <form id="task-form" class="panel editor" hidden><h2 id="task-form-title">Nueva tarea</h2><input type="hidden" id="task-id"><label>Tarea<input id="task-title" required maxlength="200" placeholder="Ej. Estudiar inglés"></label><div class="fields"><label>Categoría<select id="task-category"><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label><label>Prioridad<select id="task-priority"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></label><label>Fecha límite<input id="task-date" type="date"></label></div><label>Detalles<textarea id="task-notes" rows="3" maxlength="10000"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar tarea</button><button type="button" id="cancel-task">Cancelar</button></div></form>
       <div class="panel"><div class="filters"><label>Estado<select id="task-filter"><option value="pending">Pendientes</option><option value="all">Todas</option><option value="done">Completadas</option><option value="overdue">Vencidas</option></select></label><label>Categoría<select id="category-filter"><option value="all">Todas</option><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Otro</option></select></label></div><div id="task-list"></div></div>
     </section>
+    <section id="calendario" class="view" aria-labelledby="cal-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">TU TIEMPO · EN PAREJA</p><h1 id="cal-title">Calendario</h1><p>Organiza tus rutinas, tareas y planes en un solo lugar.</p></div><div class="actions"><button id="cal-refresh">Actualizar</button><button class="primary" id="cal-new" disabled>+ Nuevo evento</button></div></div>
+      <p id="cal-status" role="status" class="muted">Conectando…</p>
+      <form id="cal-form" class="panel editor" hidden><h2 id="cal-form-title">Nuevo evento</h2><p id="cal-edit-hint" class="muted"></p>
+        <label>Nombre<input id="cal-name" required maxlength="200"></label><div class="fields"><label>Visibilidad<select id="cal-scope"><option value="private">Solo mi perfil</option><option value="shared">Carlos y Tatiana</option></select></label><label>Categoría<select id="cal-category"><option>Personal</option><option>Trabajo</option><option>Estudio</option><option>Salud</option><option>Lectura</option><option>Hogar</option><option>Otro</option></select></label><label>Fecha inicial<input id="cal-date" type="date" min="1900-01-01" max="2100-12-31" required></label></div>
+        <label class="cal-check"><input type="checkbox" id="cal-all-day" checked> Día completo</label><div id="cal-time-fields" class="fields" hidden><label>Hora inicial<input type="time" id="cal-start"></label><label>Hora final<input type="time" id="cal-end"></label></div>
+        <div class="fields"><label>Repetir<select id="cal-repeat"><option value="none">No repetir</option><option value="daily">Cada día</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option></select></label><label id="cal-until-label" hidden>Hasta (opcional)<input id="cal-until" type="date" min="1900-01-01" max="2100-12-31"></label></div>
+        <label>Detalles<textarea id="cal-notes" maxlength="4000" rows="3"></textarea></label><div class="actions"><button class="primary" type="submit">Guardar evento</button><button id="cal-cancel" type="button">Cancelar</button></div>
+      </form>
+      <div class="panel cal-board"><div class="cal-toolbar"><div class="cal-nav"><button id="cal-prev" aria-label="Periodo anterior">‹</button><h2 id="cal-period"></h2><button id="cal-next" aria-label="Periodo siguiente">›</button><button id="cal-today">Hoy</button></div><div class="cal-switch"><button data-cal-view="month" aria-pressed="true">Mes</button><button data-cal-view="week" aria-pressed="false">Semana</button></div></div>
+      <div class="filters"><label>Mostrar<select id="cal-filter"><option value="all">Todo</option><option value="private">Personal</option><option value="shared">En pareja</option></select></label><label class="cal-check"><input type="checkbox" id="cal-completed"> Incluir tareas completadas</label></div>
+      <div class="cal-legend"><span class="cal-personal">Personal</span><span class="cal-shared">Compartido</span><span>☑ Tarea · ◇ Plan</span></div><div id="cal-grid" class="cal-grid"></div></div>
+      <article class="panel cal-agenda"><div class="section-head"><h2 id="cal-day-title">Agenda del día</h2><button id="cal-day-new" disabled>+ Añadir evento</button></div><div id="cal-day-list"></div></article>
+      <p class="muted">Las horas se interpretan como hora local de Colombia. Las tareas y planes se editan en su módulo original. Las repeticiones se modifican como serie completa. No se envían notificaciones.</p><div class="actions"><button id="cal-export" disabled>Descargar respaldo de eventos JSON</button></div>
+    </section>
     <section id="pareja" class="view" aria-labelledby="shared-title" hidden>
       <div class="page-head"><div><p class="eyebrow">CARLOS &amp; TATIANA · COMPARTIDO</p><h1 id="shared-title">Nuestro espacio en pareja</h1><p>Lo que organicen aquí estará disponible para ambos. Sus datos personales siguen separados.</p></div><button id="shared-refresh">Actualizar</button></div>
       <p id="shared-status" class="muted" role="status">Conectando…</p>
@@ -86,7 +104,7 @@
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
-      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
+      <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos del calendario y los registros compartidos tienen su propia exportación en Calendario y En pareja. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
     </section>
     <section id="quijote" class="view" hidden><div class="page-head"><div><p class="eyebrow">DIARIO DE LECTURA</p><h1>Don Quijote de la Mancha</h1><p>126 capítulos · 18 semanas · Miguel de Cervantes</p></div><a class="button-link" href="#lecturas">Volver a lecturas</a></div><div class="panel"><h2 id="q-count">0 / 126</h2><progress class="progress" id="q-progress" max="126" value="0"></progress><p id="q-pending"></p><div class="actions"><button id="q-export">Exportar diario</button><button id="q-import">Importar diario</button><button id="q-reset" class="danger">Reiniciar diario</button><input type="file" id="q-file" accept=".json,application/json" hidden></div></div><div id="q-weeks" class="q-weeks"></div><div class="dashboard-grid"><article class="panel"><h2>Mis notas</h2><textarea id="q-notes" rows="8" placeholder="Palabras, frases y reflexiones…"></textarea></article><article class="panel"><h2>Compartir mi avance</h2><button id="q-copy" class="primary">Copiar resumen para ChatGPT</button><textarea id="q-summary" rows="8" readonly></textarea></article></div></section>
     <footer>Nuestro espacio · Hecho para crecer contigo.</footer>

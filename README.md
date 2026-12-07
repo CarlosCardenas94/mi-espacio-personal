@@ -1,3 +1,40 @@
+# Nuestro espacio · Carlos & Tatiana · V2.3
+
+Calendario personal y compartido. Se conservan todos los módulos de V2.2.
+
+## Actualizar desde V2.2
+
+1. Guarda y exporta los respaldos personales de Carlos y Tatiana y el respaldo de En pareja. Cierra sesión y las pestañas antiguas. No publiques los JSON.
+2. En Supabase, SQL Editor → New query, ejecuta una vez `sql/04-calendario.sql` completo. El resultado esperado es `calendar_events | true`. Comprueba que RLS está activo y la tabla inicialmente vacía. No vuelvas a ejecutar los SQL 01, 02 ni 03. Si hay error, no subas el frontend hasta resolverlo.
+3. En GitHub sube `index.html`, `css/styles.css`, `js/app.js`, `js/auth.js`, los nuevos `js/calendar-core.js` y `js/calendar.js`, y `README.md`. No subas los SQL ni respaldos. No cambies `config.js`, `storage.js`, `shared.js`, `reading.js` ni `lecturas/quijote.html`. Conserva LICENSE.
+4. Commit sugerido: `V2.3 - Calendario personal y compartido`. Comprueba Actions y recarga con Ctrl+F5. En móvil cierra la pestaña anterior y abre de nuevo.
+
+## Calendario
+
+- Mes y semana de lunes a domingo; selecciona una fecha para ver su agenda. En móvil se muestran cantidades por día, con detalles en la agenda inferior. Usa Hoy, las flechas y los filtros Personal/En pareja/Todo.
+- Un evento puede ser de día completo o tener inicio y fin en la misma fecha (hora civil colombiana, sin conversión de zonas). No se admiten eventos nocturnos que crucen medianoche; divídelos en dos. Fechas admitidas: 1900–2100.
+- Repeticiones diarias, semanales en el día de la fecha inicial, mensuales en el mismo número de día (se omiten meses sin ese día). Fecha final opcional, inclusiva. Para lunes y jueves crea dos series semanales. Editar o eliminar una serie afecta todas las ocurrencias; no hay excepciones individuales. La visibilidad no cambia después de crear un evento: para cambiarla, crea otro y elimina el anterior si corresponde.
+- Las tareas privadas con fecha límite, las tareas del hogar y los planes con fecha aparecen automáticamente, sin duplicar registros. Por defecto se ocultan los completados. Se editan desde sus módulos originales. Las compras no aparecen. Los eventos propios no se convierten en tareas.
+- Los eventos privados son visibles/editables solo por su dueño; ambos miembros pueden editar/borrar eventos compartidos. RLS protege el acceso; los permisos de columnas impiden cambiar owner_id o scope. El administrador de Supabase conserva acceso administrativo. Cada modificación utiliza una revisión para detectar cambios concurrentes; si hay conflicto, actualiza y reintenta.
+- Actualiza al abrir el módulo o pulsa Actualizar para recibir cambios de otro dispositivo. No hay Realtime, avisos, integración externa ni recordatorios. El guardado de eventos es inmediato tras pulsar Guardar, no depende del guardado de los datos personales.
+- El respaldo de eventos JSON se descarga desde Calendario y contiene todos los eventos visibles (privados propios y compartidos, sin duplicar tareas). Es independiente del respaldo personal y compartido. No existe importación automática de eventos en esta versión. No publiques los respaldos.
+
+## Pruebas después del despliegue
+
+1. Crea un evento ficticio privado con Carlos. Comprueba que Tatiana no lo vea; repite al revés. Prueba un evento compartido y verifica que ambos puedan editarlo.
+2. Crea una tarea privada y un plan compartido con fecha; verifica que se reflejen en Calendario y no se dupliquen. Marca una tarea completada y prueba el filtro correspondiente.
+3. Crea una rutina semanal, cambia de semana y comprueba que se repita. Prueba un evento mensual el día 31 y una repetición con fecha final. Edita y elimina series de prueba.
+4. Abre el mismo evento compartido en dos dispositivos, edítalo primero en uno y luego intenta guardar desde el otro sin actualizar. El segundo cambio debe detectarse como conflicto. Actualiza para recuperar el registro actual.
+5. Prueba el respaldo del calendario, la vista móvil, los libros y el módulo En pareja. Cierra sesión y confirma que no queden datos visibles del perfil anterior. El administrador puede verificar las políticas en Authentication y Table Editor. No uses datos sensibles hasta comprobar el acceso real.
+
+## Estado de pruebas de desarrollo
+
+Sintaxis de todos los JavaScript y referencias de IDs HTML verificadas. Pruebas de funciones de fechas, recurrencias y proyección de tareas; Chromium con DOM y cliente Supabase simulados: crear, editar, recurrencia semanal, filtros, conflicto, limpieza al cerrar sesión y ancho móvil. No se ejecutó SQL en PostgreSQL real, no se verificaron RLS ni autenticación real, no se desplegó en GitHub. La aplicación se basa en el ZIP V2.2 entregado, no en una inspección del repositorio publicado.
+
+---
+
+## Documentación histórica de V2.2 y anteriores
+
 # Nuestro espacio · Carlos & Tatiana · V2.2
 
 Diarios dinámicos para libros simples y divididos en partes. Se conserva el diario original de Don Quijote y el espacio compartido de V2.1.
