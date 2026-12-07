@@ -1,13 +1,7 @@
-/* Almacenamiento local. No se envía información a ningún servidor. */
+/* Estado en memoria y persistencia en Supabase con control de revisión. */
 (() => {
   'use strict';
-  const KEY = 'miEspacioPersonal_v1';
-  const QUIJOTE_KEY = 'quijoteReadingTracker_v1'; // Compatible con el diario original.
   const empty = () => ({books: [], tasks: [], goals: '', notes: ''});
-  function parse(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; }
-    catch { return fallback; }
-  }
   function validQuijote(d) {
     if (!d || !Array.isArray(d.done) || typeof d.notes !== 'string') throw Error('Copia de Don Quijote inválida.');
     return {done: [...new Set(d.done.filter(n => Number.isInteger(n) && n >= 1 && n <= 126))].sort((a,b) => a-b), notes: d.notes};
@@ -36,17 +30,48 @@
     if (new Set(books.map(b=>b.id)).size !== books.length || new Set(tasks.map(t=>t.id)).size !== tasks.length) throw Error('La copia contiene identificadores duplicados.');
     return {books,tasks,goals:s.goals,notes:s.notes};
   }
-  function load() { try { return validState(parse(KEY,empty())); } catch { return empty(); } }
-  function quijote() { try { return validQuijote(parse(QUIJOTE_KEY,{done:[],notes:''})); } catch { return {done:[],notes:''}; } }
-  function save(s) { localStorage.setItem(KEY, JSON.stringify(validState(s))); }
-  function exportAll(s) { return {version:2,application:'mi-espacio-personal',data:validState(s),quijote:quijote()}; }
-  function importAll(d) {
-    if (!d || ![1,2].includes(d.version) || d.application !== 'mi-espacio-personal') throw Error('Selecciona una copia exportada desde Mi espacio personal.');
-    const state = validState(d.data), q = validQuijote(d.quijote);
-    const oldState = localStorage.getItem(KEY), oldQ = localStorage.getItem(QUIJOTE_KEY);
-    try { localStorage.setItem(KEY,JSON.stringify(state)); localStorage.setItem(QUIJOTE_KEY,JSON.stringify(q)); }
-    catch(e) { try { oldState===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,oldState); oldQ===null?localStorage.removeItem(QUIJOTE_KEY):localStorage.setItem(QUIJOTE_KEY,oldQ); } catch {} throw e; }
-    return state;
+  let client, uid, revision, state, q, hasQ, active=false, dirty=false, timer, running=null, conflict=false;
+  const clone = x=>JSON.parse(JSON.stringify(x));
+  const status = (msg, bad=false)=>{const e=document.getElementById('sync-status');e.textContent=msg;e.classList.toggle('sync-error',bad);};
+  async function init(db,row) {
+    client=db;uid=row.user_id;revision=row.revision;
+    const d=row.data;
+    state=Object.keys(d).length ? validState(d.data) : empty();
+    q=Object.keys(d).length ? validQuijote(d.quijote) : {done:[],notes:''};
+    hasQ=typeof d.hasQuijote==='boolean'?d.hasQuijote:row.display_name==='Carlos'||q.done.length>0||!!q.notes;
+    active=true;status('Conectado · datos de la nube');
   }
-  window.Store = {load,save,quijote,exportAll,importAll};
+  function assertActive(){if(!active)throw Error('La sesión ha terminado.');}
+  function load(){assertActive();return clone(state);}
+  function quijote(){assertActive();return clone(q);}
+  function hasQuijote(){return hasQ;}
+  function exportAll(s=state){assertActive();return {version:2,application:'mi-espacio-personal',data:validState(s),quijote:validQuijote(q),hasQuijote:hasQ};}
+  function payload(){return {data:clone(state),quijote:clone(q),hasQuijote:hasQ};}
+  function schedule(){assertActive();dirty=true;status(conflict?'Conflicto: descarga tu copia antes de recargar.':'Cambios pendientes de guardar',conflict);clearTimeout(timer);if(!conflict)timer=setTimeout(()=>flush(),450);}
+  function save(s){assertActive();state=validState(s);schedule();}
+  function saveQuijote(value){assertActive();q=validQuijote(value);hasQ=true;schedule();}
+  function importAll(d){assertActive();if(!d||![1,2].includes(d.version)||d.application!=='mi-espacio-personal')throw Error('Selecciona una copia de Mi espacio personal.');const next=validState(d.data),nextQ=validQuijote(d.quijote);state=next;q=nextQ;hasQ=typeof d.hasQuijote==='boolean'?d.hasQuijote:true;schedule();return clone(state);}
+  async function flush(){
+    clearTimeout(timer);if(!active||conflict)return false;
+    if(running){const ok=await running;return ok&&!dirty;}
+    if(!dirty)return true;
+    running=(async()=>{
+      try{
+        while(dirty&&active&&!conflict){
+          dirty=false;const snapshot=payload(),next=crypto.randomUUID();status('Guardando en Supabase…');
+          const {data,error}=await client.from('user_data').update({data:snapshot,revision:next,updated_at:new Date().toISOString()}).eq('user_id',uid).eq('revision',revision).select('revision').maybeSingle();
+          if(!active)return false;
+          if(error)throw error;
+          if(!data){conflict=true;throw Error('Otra sesión modificó los datos.');}
+          revision=data.revision;
+        }
+        status('Guardado en la nube');return true;
+      }catch(e){dirty=true;if(active)status(conflict?'Conflicto entre dispositivos. Descarga una copia y recarga; no se sobrescribió la nube.':'No se pudo guardar. Reintenta o descarga una copia.',true);return false;}
+    })();
+    try{return await running;}finally{running=null;}
+  }
+  function pending(){return dirty||!!running;}
+  function deactivate(){active=false;clearTimeout(timer);state=null;q=null;hasQ=false;}
+  window.addEventListener('beforeunload',e=>{if(active&&pending()){e.preventDefault();e.returnValue='';}});
+  window.Store={init,load,save,quijote,hasQuijote,saveQuijote,exportAll,importAll,flush,pending,deactivate};
 })();

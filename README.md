@@ -1,35 +1,21 @@
-# Mi espacio personal
+# Nuestro espacio · Carlos & Tatiana · V2.0
+Aplicación estática de GitHub Pages conectada con Supabase Auth y PostgreSQL.
 
-Una web estática en español con biblioteca, diario de Don Quijote, planificador y notas. HTML, CSS y JavaScript; no tiene dependencias ni servidor de datos.
+## Antes de subir los archivos
+1. En la V1.1, Personal > Descargar copia JSON; también exporta el diario de Don Quijote por separado. Guarda ambos fuera del repositorio.
+2. En Supabase, Authentication > Sign In / Providers: Email habilitado, registro público y sesiones anónimas deshabilitados. Crea los dos usuarios desde Authentication > Users con correos y contraseñas diferentes. No compartas credenciales.
+3. En SQL Editor ejecuta `sql/01-seguridad.sql` completo. Puede ejecutarse aunque ya exista la tabla del tutorial anterior: conserva los datos y modifica las políticas de la tabla dedicada user_data. Luego abre `sql/02-perfiles.sql`, reemplaza los UUID de ejemplo con los UUID de las dos cuentas (no correos) y ejecuta. Confirma que salen dos filas, una de cada nombre. No es necesario publicar los UUID ni el SQL editado.
+4. Authentication > URL Configuration: configura Site URL con la URL HTTPS real del sitio. En Redirect URLs añade esa URL con `?recovery=1` y también la variante `/index.html?recovery=1` si la URL del sitio termina en `/`. La recuperación depende de que el servicio de correo de Supabase esté configurado y pueda entregar a ambos destinatarios (puede requerir SMTP propio). No se ha comprobado el envío.
+5. `js/config.js` ya contiene la URL base y la publishable key proporcionadas. Nunca añadas claves secretas o service_role. La tabla debe estar expuesta en el Data API y con RLS activo. No añadas políticas públicas permisivas.
+6. Sube `index.html`, `css/`, `js/`, `lecturas/` y este README a la raíz del repositorio. Reemplaza los archivos V1.1, incluido `lecturas/quijote.html` (ahora redirige al diario protegido por sesión). No subas el ZIP ni los respaldos ni SQL con UUID reales. Conserva licencia y archivos no relacionados. Comprueba Actions y recarga.
 
-## Publicar en GitHub Pages
+## Migración y comprobaciones
+- Entra como Carlos. Personal > Importar copia JSON. Revisa el mensaje y espera «Guardado en la nube». Si necesitas restaurar solo el diario, usa Importar diario dentro de Don Quijote.
+- Cierra sesión y entra como Tatiana: su biblioteca empieza vacía; puede añadir el diario opcionalmente. Crea una tarea de prueba y comprueba que no aparece en Carlos. Prueba ambos perfiles desde otro dispositivo. No importes la copia de Carlos en Tatiana.
+- En Supabase, Table Editor > user_data: verifica ambas filas y que RLS está habilitado. El administrador puede leerlas; un usuario normal solo accede a su fila. Para una comprobación más fuerte, realiza una petición como usuario autenticado filtrando por el UUID ajeno: debe devolver cero filas, y un intento de actualización ajena tampoco debe modificar ninguna fila. Sin sesión no debe poder consultarse la tabla. No uses la clave secret/service_role para esta prueba.
+- La selección de perfil no sustituye autenticación: el servidor asigna el nombre a cada UUID. El perfil elegido debe coincidir con la cuenta autenticada. Las contraseñas no se guardan en el código. El token de sesión se mantiene en sessionStorage (normalmente se pierde al cerrar la pestaña). Cierra sesión en dispositivos compartidos.
+- Las ediciones se guardan automáticamente tras una breve pausa; puedes pulsar Guardar ahora. No cierres la pestaña con cambios pendientes. Recarga para recibir cambios de otro dispositivo: no hay actualización en tiempo real. Si aparece un conflicto, descarga una copia, recarga y reconcilia los cambios manualmente; importar una copia completa reemplaza los datos de la cuenta. No se fusionan automáticamente. Si se pierde la red, la información pendiente queda en memoria hasta que reintentes, exportes o cierres la página.
+- El código fuente es público; la protección de los registros depende de las políticas RLS. No almacenes secretos ni datos especialmente sensibles; el administrador de Supabase puede leer los datos. La biblioteca externa Supabase JS se carga desde CDN. 
 
-1. Crea un repositorio público llamado `mi-espacio-personal` (o usa uno existente).
-2. Sube el contenido de este proyecto a la raíz, manteniendo las carpetas `css`, `js` y `lecturas`. `index.html` debe quedar en la raíz. No subas el ZIP ni archivos JSON de copias personales.
-3. Guarda los cambios en la rama `main`.
-4. En el repositorio, entra a Settings → Pages. Elige Deploy from a branch, `main`, `/(root)` y Save.
-5. Cuando GitHub confirme el despliegue, abre `https://TU-USUARIO.github.io/mi-espacio-personal/` (sustituye usuario y repositorio por los tuyos).
-
-Documentación: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-
-## Probar localmente
-
-Abre una terminal en esta carpeta y ejecuta `python -m http.server 8000` (en Windows también puedes usar `py -m http.server 8000`). Visita http://localhost:8000/. También puedes usar Live Server en VS Code. Abrir `index.html` como archivo directo no garantiza que el almacenamiento se comparta con el diario.
-
-## Recuperar el progreso del diario anterior
-
-Abre el HTML anterior en el mismo navegador que usabas, presiona **Exportar copia** y guarda el JSON. En el sitio nuevo entra a Lecturas → Abrir diario → Importar copia, selecciona ese JSON. El panel de inicio leerá el progreso al regresar. El HTML original no contiene las notas ni los capítulos marcados: estaban guardados en tu navegador.
-
-## Privacidad y copias
-
-GitHub Pages publica el código; las entradas que escribas en la web se guardan en `localStorage` en el navegador, no en el repositorio. No hay autenticación, sincronización ni cifrado propio. Evita almacenar datos sensibles y no subas copias JSON al repositorio. Usa Personal → Descargar copia JSON para respaldar toda la aplicación y trasladar los datos. Importar reemplaza los datos existentes; conserva una copia previa. Cada dominio, navegador o perfil puede tener sus propios datos.
-
-## Archivos
-
-- `index.html`: vistas y formularios de la aplicación; puedes cambiar el saludo aquí.
-- `css/styles.css`: diseño adaptable y colores.
-- `js/storage.js`: validación, guardado local y copias de seguridad.
-- `js/app.js`: navegación, biblioteca, tareas, estadísticas y notas.
-- `lecturas/quijote.html`: diario original con enlace de regreso, calendario de 18 semanas y 126 capítulos; conserva sus fechas iniciales y la clave de almacenamiento.
-
-El resto de libros usa progreso numérico de páginas o capítulos, no calendarios diarios específicos. Puedes ampliar el proyecto con módulos nuevos.
+## Estado de pruebas
+Sintaxis JS y lógica de almacenamiento con cliente simulado. Pruebas de navegador bloqueadas por el entorno. No se ejecutó SQL ni se accedió a cuentas reales; valida autenticación, RLS, recuperación de contraseña y guardado con datos ficticios antes de migrar.
