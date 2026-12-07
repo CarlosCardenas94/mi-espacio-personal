@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nuestro espacio</title>
   <meta name="description" content="Un espacio para organizar lecturas, tareas y objetivos.">
-  <link rel="stylesheet" href="css/styles.css?v=3.0">
+  <meta name="theme-color" content="#172a21">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script defer src="js/pwa.js?v=4.0.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=4.0.0">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
@@ -27,6 +33,13 @@
     <form id="login-form" hidden><h2 id="login-title">Iniciar sesión</h2><label>Correo electrónico<input id="email" type="email" required autocomplete="username"></label><label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label><div class="actions"><button class="primary" type="submit">Entrar</button><button type="button" id="back-profile">Volver</button></div><button type="button" id="forgot">Olvidé mi contraseña</button></form>
     <form id="recovery-form" hidden><h2>Nueva contraseña</h2><label>Contraseña nueva (mínimo 12 caracteres)<input id="new-password" type="password" minlength="12" required autocomplete="new-password"></label><button class="primary">Actualizar contraseña</button></form>
     <p class="muted">Los datos de cada perfil son independientes. No se guardan en el repositorio público.</p>
+<div class="pwa-panel">
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.0.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
+      <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
+      <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>
+      <p data-pwa-connection class="muted"></p>
+    </div>
   </div></div>
   <div id="private-app" hidden>
   <aside class="sidebar">
@@ -45,7 +58,7 @@
   </aside>
   <main>
     <header class="topbar"><span>MI CUADERNO DIGITAL</span><div class="account"><time id="today"></time><strong id="profile-name"></strong><button id="logout" class="small">Cambiar perfil / salir</button></div></header>
-    <div class="sync-panel"><span id="sync-status" role="status">Conectando…</span><button id="retry-sync" class="small">Guardar ahora / reintentar</button><button id="sync-backup" class="small">Descargar copia</button><button id="discard-logout" class="small danger" hidden>Salir sin guardar</button></div><p id="notice" class="notice" role="status" hidden></p>
+    <p class="pwa-offline" data-pwa-offline hidden role="status">Sin conexión detectada. No cierres ni recargues si hay cambios sin guardar; recupera la conexión o descarga una copia cuando esté disponible.</p><div class="sync-panel"><span id="sync-status" role="status">Conectando…</span><button id="retry-sync" class="small">Guardar ahora / reintentar</button><button id="sync-backup" class="small">Descargar copia</button><button id="discard-logout" class="small danger" hidden>Salir sin guardar</button></div><p id="notice" class="notice" role="status" hidden></p>
     <section id="inicio" class="view" aria-labelledby="home-title">
       <div class="hero"><div><p class="eyebrow">TU PANEL PERSONAL</p><h1 id="home-title">Hola.</h1><p>Un lugar para leer, organizar tus días y avanzar a tu ritmo.</p></div><div class="hero-art" aria-hidden="true"><span>01</span><i></i><i></i><i></i></div></div>
       <div class="metrics">
@@ -131,6 +144,13 @@
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
       <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos, finanzas y hábitos tienen su propia exportación en Calendario, En pareja, Finanzas y Hábitos. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
+      <article class="panel pwa-settings"><h2>Aplicación e instalación</h2><div class="pwa-panel">
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.0.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
+      <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
+      <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>
+      <p data-pwa-connection class="muted"></p>
+    </div></article>
     </section>
     <section id="quijote" class="view" hidden><div class="page-head"><div><p class="eyebrow">DIARIO DE LECTURA</p><h1>Don Quijote de la Mancha</h1><p>126 capítulos · 18 semanas · Miguel de Cervantes</p></div><a class="button-link" href="#lecturas">Volver a lecturas</a></div><div class="panel"><h2 id="q-count">0 / 126</h2><progress class="progress" id="q-progress" max="126" value="0"></progress><p id="q-pending"></p><div class="actions"><button id="q-export">Exportar diario</button><button id="q-import">Importar diario</button><button id="q-reset" class="danger">Reiniciar diario</button><input type="file" id="q-file" accept=".json,application/json" hidden></div></div><div id="q-weeks" class="q-weeks"></div><div class="dashboard-grid"><article class="panel"><h2>Mis notas</h2><textarea id="q-notes" rows="8" placeholder="Palabras, frases y reflexiones…"></textarea></article><article class="panel"><h2>Compartir mi avance</h2><button id="q-copy" class="primary">Copiar resumen para ChatGPT</button><textarea id="q-summary" rows="8" readonly></textarea></article></div></section>
     <footer>Nuestro espacio · Hecho para crecer contigo.</footer>
