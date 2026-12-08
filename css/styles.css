@@ -17,3 +17,6 @@
 
 /* PWA V4.0 */
 .pwa-settings{margin-top:18px}.pwa-panel{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:9px;min-width:0}.pwa-heading{display:flex;align-items:center;gap:12px}.pwa-heading img{border-radius:11px;flex:none}.pwa-heading strong{font-size:14px}.pwa-panel .actions{margin:0;flex-wrap:wrap}.pwa-panel .muted{font-size:12px;margin:0;overflow-wrap:anywhere}.pwa-help{background:var(--soft);border-radius:10px;padding:12px;font-size:13px}.pwa-help p{margin-top:5px}.pwa-offline{padding:12px;border:1px solid #c6a16b;border-radius:10px;background:#fff3d9;color:#63471c;margin-bottom:12px;font-size:13px}.pwa-panel button:disabled{opacity:.55;cursor:not-allowed}.pwa-panel button{min-height:40px}.pwa-panel [hidden],.pwa-offline[hidden]{display:none!important}@media(display-mode:standalone){.sidebar-footer{padding-bottom:env(safe-area-inset-bottom,0px)}}
+
+/* V4.1: control de sincronización separado del indicador de guardado. */
+.live-panel{flex-wrap:wrap;align-items:center;margin-top:8px}.live-panel label{display:inline-flex;gap:7px;align-items:center;margin:0;font-size:.82rem;white-space:nowrap}.live-panel input[type=checkbox]{width:auto;margin:0}.live-panel #live-status{flex:1 1 230px}.live-panel button{white-space:normal}

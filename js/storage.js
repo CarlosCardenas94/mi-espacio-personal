@@ -71,8 +71,22 @@
     })();
     try{return await running;}finally{running=null;}
   }
+  // Consulta optimista: jamás reemplaza datos mientras se edita o guarda.
+  async function pull(canApply=()=>true){
+    if(!active||pending()||conflict||!canApply())return 'blocked';
+    const before=revision, owner=uid, db=client;
+    const {data:row,error}=await db.from('user_data').select('user_id,display_name,data,revision').eq('user_id',owner).maybeSingle();
+    if(!active||uid!==owner||client!==db||pending()||conflict||revision!==before||!canApply())return 'blocked';
+    if(error||!row)throw Error('No se pudo consultar el perfil.');
+    if(row.revision===revision)return 'unchanged';
+    const d=row.data;
+    const next=Object.keys(d).length?validState(d.data):empty();
+    const nextQ=Object.keys(d).length?validQuijote(d.quijote):{done:[],notes:''};
+    state=next;q=nextQ;hasQ=typeof d.hasQuijote==='boolean'?d.hasQuijote:row.display_name==='Carlos'||q.done.length>0||!!q.notes;
+    revision=row.revision;status('Datos actualizados desde la nube');return 'changed';
+  }
   function pending(){return dirty||!!running;}
   function deactivate(){active=false;clearTimeout(timer);state=null;q=null;hasQ=false;}
   window.addEventListener('beforeunload',e=>{if(active&&pending()){e.preventDefault();e.returnValue='';}});
-  window.Store={init,load,save,quijote,hasQuijote,saveQuijote,exportAll,importAll,flush,pending,deactivate};
+  window.Store={init,load,save,quijote,hasQuijote,saveQuijote,exportAll,importAll,flush,pull,pending,deactivate};
 })();

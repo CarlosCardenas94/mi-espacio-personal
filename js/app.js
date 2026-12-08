@@ -136,6 +136,14 @@
   $('journal-general').oninput=()=>{if(!journalChange(b=>({...b,notes:$('journal-general').value})))$('journal-general').value=journalBook().notes;};
   $('journal-save-note').onclick=async()=>{await Store.flush();if(journalBook()&&location.hash.startsWith('#diario/'))renderJournal();};$('journal-save-general').onclick=()=>Store.flush();
   $('journal-copy').onclick=async()=>{const b=journalBook();if(!b)return;const text=Reading.summary(b);$('journal-summary').value=text;try{await navigator.clipboard.writeText(text);notice('Resumen copiado.');}catch{$('journal-summary').focus();$('journal-summary').select();notice('Resumen seleccionado; cópialo manualmente.');}};
+  window.PersonalRefresh=()=>{
+    state=Store.load();personal();render();
+    if(location.hash==='#quijote'){renderQ();$('q-summary').value='';}
+    if(location.hash.startsWith('#diario/')){
+      if(!journalBook()){location.hash='lecturas';return;}
+      $('journal-summary').value='';renderJournal();
+    }
+  };
   window.addEventListener('hashchange',route);
   $('sync-backup').onclick=()=>$('export-all').click();
   $('retry-sync').onclick=()=>Store.flush();

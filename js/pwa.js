@@ -1,7 +1,7 @@
 /* Instalación y ciclo de actualización de la PWA; no administra datos de usuarios. */
 (() => {
   'use strict';
-  const VERSION = '4.0.0';
+  const VERSION = '4.1.0';
   const all = name => [...document.querySelectorAll('[data-pwa-' + name + ']')];
   const text = (name, value) => all(name).forEach(el => el.textContent = value);
   const hide = (name, value) => all(name).forEach(el => el.hidden = value);

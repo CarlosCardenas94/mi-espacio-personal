@@ -10,20 +10,21 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script defer src="js/pwa.js?v=4.0.0"></script>
-  <link rel="stylesheet" href="css/styles.css?v=4.0.0">
+  <script defer src="js/pwa.js?v=4.1.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=4.1.0">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
-  <script defer src="js/storage.js?v=2.2"></script>
-  <script defer src="js/shared.js?v=2.2"></script>
+  <script defer src="js/storage.js?v=4.1.0"></script>
+  <script defer src="js/shared.js?v=4.1.0"></script>
   <script defer src="js/calendar-core.js?v=2.3"></script>
-  <script defer src="js/calendar.js?v=2.3"></script>
+  <script defer src="js/calendar.js?v=4.1.0"></script>
   <script defer src="js/finance-core.js?v=2.4"></script>
-  <script defer src="js/finance.js?v=2.4"></script>
+  <script defer src="js/finance.js?v=4.1.0"></script>
   <script defer src="js/habits-core.js?v=3.0"></script>
-  <script defer src="js/habits.js?v=3.0"></script>
-  <script defer src="js/auth.js?v=3.0"></script>
+  <script defer src="js/habits.js?v=4.1.0"></script>
+  <script defer src="js/realtime.js?v=4.1.0"></script>
+  <script defer src="js/auth.js?v=4.1.0"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -34,7 +35,7 @@
     <form id="recovery-form" hidden><h2>Nueva contraseña</h2><label>Contraseña nueva (mínimo 12 caracteres)<input id="new-password" type="password" minlength="12" required autocomplete="new-password"></label><button class="primary">Actualizar contraseña</button></form>
     <p class="muted">Los datos de cada perfil son independientes. No se guardan en el repositorio público.</p>
 <div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.0.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.1.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>
@@ -58,7 +59,7 @@
   </aside>
   <main>
     <header class="topbar"><span>MI CUADERNO DIGITAL</span><div class="account"><time id="today"></time><strong id="profile-name"></strong><button id="logout" class="small">Cambiar perfil / salir</button></div></header>
-    <p class="pwa-offline" data-pwa-offline hidden role="status">Sin conexión detectada. No cierres ni recargues si hay cambios sin guardar; recupera la conexión o descarga una copia cuando esté disponible.</p><div class="sync-panel"><span id="sync-status" role="status">Conectando…</span><button id="retry-sync" class="small">Guardar ahora / reintentar</button><button id="sync-backup" class="small">Descargar copia</button><button id="discard-logout" class="small danger" hidden>Salir sin guardar</button></div><p id="notice" class="notice" role="status" hidden></p>
+    <p class="pwa-offline" data-pwa-offline hidden role="status">Sin conexión detectada. No cierres ni recargues si hay cambios sin guardar; recupera la conexión o descarga una copia cuando esté disponible.</p><div class="sync-panel"><span id="sync-status" role="status">Conectando…</span><button id="retry-sync" class="small">Guardar ahora / reintentar</button><button id="sync-backup" class="small">Descargar copia</button><button id="discard-logout" class="small danger" hidden>Salir sin guardar</button></div><div class="sync-panel live-panel"><span id="live-status" role="status">Sincronización automática: preparando…</span><label><input type="checkbox" id="live-enabled" checked> Automática</label><button type="button" id="live-refresh" class="small">Consultar cambios</button></div><p id="notice" class="notice" role="status" hidden></p>
     <section id="inicio" class="view" aria-labelledby="home-title">
       <div class="hero"><div><p class="eyebrow">TU PANEL PERSONAL</p><h1 id="home-title">Hola.</h1><p>Un lugar para leer, organizar tus días y avanzar a tu ritmo.</p></div><div class="hero-art" aria-hidden="true"><span>01</span><i></i><i></i><i></i></div></div>
       <div class="metrics">
@@ -145,7 +146,7 @@
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
       <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos, finanzas y hábitos tienen su propia exportación en Calendario, En pareja, Finanzas y Hábitos. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
       <article class="panel pwa-settings"><h2>Aplicación e instalación</h2><div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.0.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.1.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>

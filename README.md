@@ -1,3 +1,41 @@
+# Nuestro espacio V4.1 — Sincronización en tiempo real
+
+Actualización sobre V4.0.0. No requiere plan de pago, nuevo proyecto, Edge Functions ni tablas de negocio nuevas. Mantiene la PWA y el modelo de autenticación existente.
+
+## Instalación (en orden)
+
+1. Exporta los respaldos de ambos perfiles y todos los módulos (incluidos los ámbitos privado y compartido de finanzas). Guarda fuera de GitHub. Cierra sesiones y ventanas instaladas de V4.0.
+2. En Supabase SQL Editor, ejecuta únicamente `sql/07-realtime.sql`. Debe devolver cinco tablas, con tres operaciones por tabla (INSERT, UPDATE, DELETE). No ejecutes 01–06 otra vez. La migración es transaccional y se puede volver a ejecutar; no borra registros. Revisa que no haya errores antes de publicar.
+3. En Realtime Settings, comprueba que Realtime esté habilitado y deshabilita **Allow public access to channels** (si este proyecto no utiliza otros canales públicos). No actives Postgres Changes/replicación para las tablas de negocio: esta versión usa Broadcast privado, no publicaciones de esas tablas.
+4. Sube los archivos de la actualización respetando su estructura: `index.html`, `README.md`, `css/styles.css`, `sw.js`, `js/pwa.js`, `js/realtime.js`, `js/auth.js`, `js/app.js`, `js/storage.js`, `js/shared.js`, `js/calendar.js`, `js/finance.js`, `js/habits.js`. No subas `sql/` ni respaldos. Mantén `config.js` y los demás archivos existentes. Confirma que GitHub Pages despliegue el commit.
+5. En la PWA, pulsa Buscar actualización. Cierra todas las ventanas/pestañas después de guardar, vuelve a abrir y comprueba V4.1.0. No hace falta reinstalar.
+6. Inicia sesión en dos dispositivos con Carlos y Tatiana. Espera a que se indique sincronización en tiempo real activa. Crea, cambia y elimina un registro de prueba compartido con el módulo abierto en los dos dispositivos. Repite con calendario, finanzas y hábitos (hábitos son privados). Prueba el mismo usuario en dos dispositivos para la biblioteca y Don Quijote. Comprueba que la otra cuenta no vea datos privados.
+7. Abre un formulario en un dispositivo y cambia un registro desde el otro. La consulta se aplaza hasta cerrar la edición. Si ambos editan el mismo registro, se conserva el control de revisiones anterior; no hay fusión automática. Prueba pérdida de conexión, regreso a primer plano, desactivar Automática y Consultar cambios. Si la interfaz indica error, utiliza la consulta manual; verifica también que el guardado sigue funcionando.
+
+## Arquitectura y costos
+
+- Una suscripción privada `ne41:user:<uid>` por sesión, usando la conexión Realtime del cliente Supabase. Se elimina al salir o desactivar Automática. La preferencia booleana se guarda localmente por dispositivo/ruta, no es un dato personal de la nube.
+- Los triggers AFTER de PostgreSQL generan avisos mínimos con el nombre del módulo. Los privados se dirigen al propietario y los compartidos a los miembros autorizados de `couple_members`. No se difunden registros completos, IDs de registros, saldos, notas ni tokens. Las políticas SELECT originales siguen siendo la autoridad para la lectura efectiva.
+- RLS de `realtime.messages`: políticas de recepción acotadas al UID; se restringe el prefijo de esta app incluso si hay otras políticas permisivas y se impide la emisión directa desde clientes. Los triggers usan SECURITY DEFINER, search_path vacío y no son ejecutables por los clientes. No se modifica RLS de los módulos. El administrador conserva sus privilegios.
+- Se agrupan avisos en 300 ms. La consulta personal se protege por revisión y estado pendiente, incluso si la edición comienza durante la consulta. Los módulos independientes solo se consultan automáticamente cuando están abiertos. No se hacen consultas periódicas de datos: si un formulario bloquea una consulta, se comprueba localmente hasta poder continuar. Al volver al primer plano o restablecer la conexión se vuelve a consultar el estado, porque Broadcast no garantiza recuperar eventos perdidos.
+- Si una consulta falla, no se hace un bucle de peticiones: se espera un aviso nuevo, una reconexión o la acción Consultar cambios. La interfaz distingue guardado y recepción automática. Las pestañas ocultas no lanzan nuevas consultas del coordinador, aunque el WebSocket puede seguir conectado. La PWA sigue sin cachear registros ni respuestas de Supabase.
+- Free: 2 millones de mensajes mensuales, 200 conexiones simultáneas de pico, según https://supabase.com/docs/guides/realtime/pricing. Broadcast puede contar mensajes enviados y recibidos; los triggers siguen emitiendo avisos aunque se desactive la recepción local. Vigila Usage (mensajes, conexiones y egress). No hay ninguna integración de pago incorporada.
+- Limitaciones: no hay edición offline, entrega garantizada, notificaciones push ni fusión colaborativa. Los cambios pueden demorarse mientras se edita. Para eliminar por completo la emisión de avisos del servidor, usa el SQL de reversión indicado abajo. Si el servicio no está disponible, los guardados no deben depender del aviso; el trigger captura errores y registra solo SQLSTATE. Un aviso perdido se recupera mediante consulta manual o al volver al primer plano.
+
+## Diagnóstico y reversión
+
+Si no se activa la sincronización, revisa que `07-realtime.sql` haya terminado con éxito, que Realtime esté habilitado, que el canal sea privado y que las dos cuentas usen V4.1.0. En Supabase consulta Realtime Reports y los logs de PostgreSQL; no compartas tokens ni contraseñas. La creación de particiones diarias de mensajes puede requerir primero una conexión WebSocket (consulta https://supabase.com/docs/guides/realtime/broadcast).
+
+Para volver a V4.0, cierra sesiones, guarda respaldos y ejecuta `sql/07-realtime-rollback.sql` (solo elimina los triggers y políticas creados por V4.1). Revierte el commit de actualización en GitHub. No vuelvas a ejecutar migraciones de las versiones anteriores. No se borran registros.
+
+## Verificación de esta entrega
+
+Sintaxis de todos los JavaScript, referencias de HTML y manifiesto comprobadas. Pruebas Node con cliente simulado: canal privado, agrupación de mensajes, formularios abiertos, guardado pendiente, regreso al primer plano, modo manual, errores sin bucle, desconexión y carga de estado con control de revisión. No se ejecutó SQL contra Supabase ni se probó entrega WebSocket real, políticas RLS en servidor o instalación en dispositivos. Valida con registros de prueba antes de introducir datos sensibles.
+
+---
+
+# Documentación histórica V4.0 y anteriores
+
 # Nuestro espacio · Carlos & Tatiana · V2.3
 
 Calendario personal y compartido. Se conservan todos los módulos de V2.2.
