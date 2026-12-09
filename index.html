@@ -10,12 +10,12 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script defer src="js/pwa.js?v=4.2.0"></script>
-  <link rel="stylesheet" href="css/styles.css?v=4.2.0">
+  <script defer src="js/pwa.js?v=4.3.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=4.3.0">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
-  <script defer src="js/storage.js?v=4.1.0"></script>
+  <script defer src="js/storage.js?v=4.3.0"></script>
   <script defer src="js/shared.js?v=4.1.0"></script>
   <script defer src="js/calendar-core.js?v=2.3"></script>
   <script defer src="js/calendar.js?v=4.1.0"></script>
@@ -26,7 +26,9 @@
   <script defer src="js/realtime.js?v=4.2.0"></script>
   <script defer src="js/reminders-core.js?v=4.2.0"></script>
   <script defer src="js/reminders.js?v=4.2.0"></script>
-  <script defer src="js/auth.js?v=4.2.0"></script>
+  <script defer src="js/backup-core.js?v=4.3.0"></script>
+  <script defer src="js/backup.js?v=4.3.0"></script>
+  <script defer src="js/auth.js?v=4.3.0"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -37,7 +39,7 @@
     <form id="recovery-form" hidden><h2>Nueva contraseña</h2><label>Contraseña nueva (mínimo 12 caracteres)<input id="new-password" type="password" minlength="12" required autocomplete="new-password"></label><button class="primary">Actualizar contraseña</button></form>
     <p class="muted">Los datos de cada perfil son independientes. No se guardan en el repositorio público.</p>
 <div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.2.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.3.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>
@@ -154,9 +156,11 @@
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
+      <article class="panel backup" id="backup-center"><p class="eyebrow">V4.3 · PROTECCIÓN DE DATOS</p><h2>Centro de copias de seguridad</h2><p>Descarga un respaldo integral de tu perfil y los registros compartidos. Restaura módulos específicos sin eliminar registros independientes existentes.</p><div class="actions"><button id="bk-open" class="primary">Abrir centro de respaldos</button></div><p class="muted">El archivo contiene datos privados y compartidos en texto legible. Guárdalo fuera de GitHub, en un lugar protegido.</p></article>
+      <dialog id="bk-dialog" class="bk-dialog" aria-labelledby="bk-title"><h2 id="bk-title">Centro de copias de seguridad</h2><p id="bk-status" role="status" aria-live="polite">Descarga o selecciona un respaldo.</p><div class="actions"><button id="bk-export" class="primary">Descargar copia integral</button><button id="bk-import">Examinar copia JSON</button><button id="bk-close">Cerrar</button><input id="bk-file" type="file" accept=".json,application/json" hidden></div><div id="bk-preview" hidden><h3>Revisar antes de restaurar</h3><p id="bk-info"></p><div class="bk-table"><table><thead><tr><th>Módulo</th><th>En la copia</th><th>Actual</th><th>Acción</th></tr></thead><tbody id="bk-rows"></tbody></table></div><p class="muted">Los módulos personales seleccionados reemplazan su contenido actual. Los demás solo recuperan registros faltantes; los existentes y presupuestos en conflicto se omiten. El propietario de un registro compartido recuperado será el perfil que lo restaure.</p><div class="actions"><button id="bk-before">Descargar respaldo previo</button></div><label class="bk-confirm"><input type="checkbox" id="bk-confirm"> Confirmo la selección, guardé el respaldo previo y comprendo el efecto de la restauración.</label><button id="bk-restore" class="primary" disabled>Restaurar selección</button></div><div id="bk-result" hidden><h3>Resultado</h3><p id="bk-result-text"></p><button id="bk-reload" class="primary">Recargar datos</button></div></dialog>
       <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos, finanzas y hábitos tienen su propia exportación en Calendario, En pareja, Finanzas y Hábitos. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
       <article class="panel pwa-settings"><h2>Aplicación e instalación</h2><div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.2.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.3.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>

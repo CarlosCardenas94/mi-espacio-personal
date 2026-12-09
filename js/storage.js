@@ -88,5 +88,5 @@
   function pending(){return dirty||!!running;}
   function deactivate(){active=false;clearTimeout(timer);state=null;q=null;hasQ=false;}
   window.addEventListener('beforeunload',e=>{if(active&&pending()){e.preventDefault();e.returnValue='';}});
-  window.Store={init,load,save,quijote,hasQuijote,saveQuijote,exportAll,importAll,flush,pull,pending,deactivate};
+  window.Store={validateState:validState,validateQuijote:validQuijote,init,load,save,quijote,hasQuijote,saveQuijote,exportAll,importAll,flush,pull,pending,deactivate};
 })();

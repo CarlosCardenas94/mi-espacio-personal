@@ -1,6 +1,6 @@
-/* Nuestro espacio V4.2. Solo se conserva una página pública de error offline. */
+/* Nuestro espacio V4.3. Solo se conserva una página pública de error offline. */
 'use strict';
-const VERSION = '4.2.0';
+const VERSION = '4.3.0';
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'nuestro-espacio-pwa:' + BASE.pathname + ':';
 const CACHE = PREFIX + VERSION;
