@@ -1,3 +1,66 @@
+# Nuestro espacio — Carlos & Tatiana
+
+**Versión actual: 5.0.0 — Rediseño y panel inteligente**  
+Aplicación web progresiva (PWA) de organización personal y familiar, en español.
+
+Un espacio para leer, organizar el tiempo, administrar las finanzas del hogar y desarrollar hábitos, con perfiles independientes y herramientas compartidas.
+
+## Funcionalidades
+
+| Módulo | Descripción |
+|---|---|
+| Inicio | Agenda diaria, accesos rápidos, resumen semanal, lectura en curso y balance financiero bajo demanda. |
+| Lecturas | Biblioteca, libros divididos en partes, diarios por capítulo o canto y diario de Don Quijote. |
+| Tareas | Planificador personal con fechas, prioridades y categorías. |
+| Calendario | Vistas mensual y semanal, eventos personales y compartidos, recurrencias. |
+| En pareja | Tareas del hogar, compras y planes compartidos. |
+| Finanzas | Ingresos, gastos, presupuestos, obligaciones y metas de ahorro en COP, personales o del hogar. |
+| Hábitos | Metas diarias, historial, rachas, horas de estudio y mapa de constancia. |
+| Recordatorios | Actividades próximas, avisos con la app activa y exportación .ics para calendarios externos. |
+| Personal | Notas, objetivos, apariencia, accesos rápidos, instalación y centro de copias de seguridad. |
+
+## Arquitectura y tecnologías
+
+- Frontend: HTML, CSS y JavaScript puro, publicado en GitHub Pages mediante HTTPS.
+- Backend: Supabase Auth y PostgreSQL, con políticas Row Level Security (RLS).
+- Sincronización: Supabase Realtime Broadcast mediante canales privados y avisos sin contenido de registros; consultas posteriores autorizadas por RLS.
+- PWA: manifiesto, iconos y service worker; requiere conexión para consultar y guardar datos.
+- Respaldos: exportación JSON integral y restauración selectiva mediante RPC de PostgreSQL.
+- Panel inteligente: cálculos locales basados en reglas, sin API de inteligencia artificial.
+
+## V5.0 — Novedades e instalación
+
+Actualización de presentación sobre V4.3. No requiere SQL ni cambios de RLS.
+1. Descarga una copia integral de cada perfil y cierra todas las sesiones/ventanas antiguas.
+2. Sube los archivos del ZIP de actualización, respetando sus carpetas. No subas copias personales ni la carpeta sql.
+3. Después del despliegue HTTPS, usa Personal → Aplicación e instalación → Buscar actualización. Guarda, cierra todas las ventanas y abre de nuevo. Comprueba V5.0.0.
+4. En Personal → Personaliza tu espacio elige tema claro/oscuro/automático y hasta cuatro accesos rápidos. Se guardan únicamente estas preferencias en localStorage, separadas por UID y ruta, no en la nube. La pantalla de acceso usa el tema del sistema.
+5. Inicio muestra tareas vencidas y recordatorios de hoy (máximo cinco en el listado; todos en Recordatorios) y cumplimiento semanal hasta hoy, con minutos de hábitos programados de Estudio. Usa Actualizar para consultar de nuevo. Los vencimientos financieros son previstos, no pagos confirmados. No hay metas futuras en el denominador.
+6. El balance del mes está oculto inicialmente. Elige Personal u Hogar y pulsa Consultar balance. Consulta solo ingresos/gastos del mes y ámbito elegidos; no incluye ahorros ni saldos bancarios. Se oculta al salir de Inicio, al cambiar ámbito o esconder la pestaña y se invalida al recibir un cambio de finanzas. Consulta manual, no se actualiza sola. Los datos financieros nunca se guardan en localStorage.
+7. En móvil, usa la barra inferior; Más abre los módulos restantes. No hay cambios de almacenamiento, reglas de autenticación, RPC o service worker salvo la versión del caché de offline.
+8. El panel reutiliza las consultas de Recordatorios y sus avisos Realtime. Entrar a Inicio puede generar consultas adicionales cuando antes los recordatorios no estaban activos; no añade polling de base de datos ni otra conexión Realtime. El balance manual añade consultas filtradas. Comprueba Usage de Supabase después del uso normal. El panel no usa IA ni servicios de pago. No se cambian las cuotas del proveedor.
+9. Pruebas reales: tema y preferencias separados entre usuarios, navegación móvil y desktop, fechas y hábitos, balance personal/compartido, aviso de pérdida de conexión, Realtime, respaldos, módulos previos y PWA. Si algo falla, restaura archivos de V4.3; no hay migración de base de datos que revertir. No borres datos ni cambies políticas RLS.
+
+Archivos de actualización: index.html, README.md, css/dashboard.css, js/dashboard.js, js/app.js, js/auth.js, js/reminders.js, js/pwa.js, sw.js. Los demás archivos quedan intactos.
+
+## Privacidad y costos
+
+- Los perfiles privados son independientes; los datos compartidos son accesibles para los miembros autorizados. El administrador de Supabase puede consultar los datos desde su consola.
+- Nunca publicar respaldos JSON, contraseñas, claves secretas ni `service_role` en GitHub. La clave pública de conexión no sustituye las políticas RLS.
+- Las copias integrales actuales no están cifradas. El service worker solo guarda la página pública de aviso sin conexión; no almacena los registros de Supabase en Cache Storage.
+- El proyecto está diseñado para GitHub Pages y Supabase Free, sin contratar servicios adicionales. El uso de la base de datos, transferencia y Realtime está sujeto a las cuotas del proveedor. Revisar Usage en el panel de Supabase.
+
+## Próximos pasos
+
+Periodo de uso cotidiano de una semana antes de decidir nuevas funcionalidades. Registrar problemas, dificultades de navegación, mejoras deseadas y consumo en Supabase. Las versiones posteriores se definirán a partir de esa experiencia; ninguna de las propuestas futuras forma parte de la V5.0.
+
+## Historial técnico de versiones anteriores
+
+Las instrucciones de instalación y limitaciones que aparecen a continuación corresponden a versiones históricas. **No volver a ejecutar las migraciones anteriores en una instalación V5.0 que ya funciona.** Las mejoras posteriores pueden haber sustituido algunas limitaciones descritas en el historial.
+
+<details>
+<summary>Consultar documentación histórica (V4.3 y anteriores)</summary>
+
 # V4.3 — Centro de copias de seguridad
 
 ## Instalación desde V4.2
@@ -256,17 +319,4 @@ Se comprueban sintaxis JavaScript, referencias HTML, y lógica de interfaz con c
 ### Archivos nuevos y modificados
 `manifest.webmanifest`, `sw.js`, `offline.html`, `icons/`, `js/pwa.js` son nuevos. `index.html`, `css/styles.css` y README se modifican. No se cambian los módulos de negocio, autenticación, almacenamiento, configuración ni SQL.
 
-## V5.0 — Rediseño y panel inteligente
-
-Actualización de presentación sobre V4.3. No requiere SQL ni cambios de RLS.
-1. Descarga una copia integral de cada perfil y cierra todas las sesiones/ventanas antiguas.
-2. Sube los archivos del ZIP de actualización, respetando sus carpetas. No subas copias personales ni la carpeta sql.
-3. Después del despliegue HTTPS, usa Personal → Aplicación e instalación → Buscar actualización. Guarda, cierra todas las ventanas y abre de nuevo. Comprueba V5.0.0.
-4. En Personal → Personaliza tu espacio elige tema claro/oscuro/automático y hasta cuatro accesos rápidos. Se guardan únicamente estas preferencias en localStorage, separadas por UID y ruta, no en la nube. La pantalla de acceso usa el tema del sistema.
-5. Inicio muestra tareas vencidas y recordatorios de hoy (máximo cinco en el listado; todos en Recordatorios) y cumplimiento semanal hasta hoy, con minutos de hábitos programados de Estudio. Usa Actualizar para consultar de nuevo. Los vencimientos financieros son previstos, no pagos confirmados. No hay metas futuras en el denominador.
-6. El balance del mes está oculto inicialmente. Elige Personal u Hogar y pulsa Consultar balance. Consulta solo ingresos/gastos del mes y ámbito elegidos; no incluye ahorros ni saldos bancarios. Se oculta al salir de Inicio, al cambiar ámbito o esconder la pestaña y se invalida al recibir un cambio de finanzas. Consulta manual, no se actualiza sola. Los datos financieros nunca se guardan en localStorage.
-7. En móvil, usa la barra inferior; Más abre los módulos restantes. No hay cambios de almacenamiento, reglas de autenticación, RPC o service worker salvo la versión del caché de offline.
-8. El panel reutiliza las consultas de Recordatorios y sus avisos Realtime. Entrar a Inicio puede generar consultas adicionales cuando antes los recordatorios no estaban activos; no añade polling de base de datos ni otra conexión Realtime. El balance manual añade consultas filtradas. Comprueba Usage de Supabase después del uso normal. El panel no usa IA ni servicios de pago. No se cambian las cuotas del proveedor.
-9. Pruebas reales: tema y preferencias separados entre usuarios, navegación móvil y desktop, fechas y hábitos, balance personal/compartido, aviso de pérdida de conexión, Realtime, respaldos, módulos previos y PWA. Si algo falla, restaura archivos de V4.3; no hay migración de base de datos que revertir. No borres datos ni cambies políticas RLS.
-
-Archivos de actualización: index.html, README.md, css/dashboard.css, js/dashboard.js, js/app.js, js/auth.js, js/reminders.js, js/pwa.js, sw.js. Los demás archivos quedan intactos.
+</details>
