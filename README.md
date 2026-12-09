@@ -255,3 +255,18 @@ Se comprueban sintaxis JavaScript, referencias HTML, y lógica de interfaz con c
 
 ### Archivos nuevos y modificados
 `manifest.webmanifest`, `sw.js`, `offline.html`, `icons/`, `js/pwa.js` son nuevos. `index.html`, `css/styles.css` y README se modifican. No se cambian los módulos de negocio, autenticación, almacenamiento, configuración ni SQL.
+
+## V5.0 — Rediseño y panel inteligente
+
+Actualización de presentación sobre V4.3. No requiere SQL ni cambios de RLS.
+1. Descarga una copia integral de cada perfil y cierra todas las sesiones/ventanas antiguas.
+2. Sube los archivos del ZIP de actualización, respetando sus carpetas. No subas copias personales ni la carpeta sql.
+3. Después del despliegue HTTPS, usa Personal → Aplicación e instalación → Buscar actualización. Guarda, cierra todas las ventanas y abre de nuevo. Comprueba V5.0.0.
+4. En Personal → Personaliza tu espacio elige tema claro/oscuro/automático y hasta cuatro accesos rápidos. Se guardan únicamente estas preferencias en localStorage, separadas por UID y ruta, no en la nube. La pantalla de acceso usa el tema del sistema.
+5. Inicio muestra tareas vencidas y recordatorios de hoy (máximo cinco en el listado; todos en Recordatorios) y cumplimiento semanal hasta hoy, con minutos de hábitos programados de Estudio. Usa Actualizar para consultar de nuevo. Los vencimientos financieros son previstos, no pagos confirmados. No hay metas futuras en el denominador.
+6. El balance del mes está oculto inicialmente. Elige Personal u Hogar y pulsa Consultar balance. Consulta solo ingresos/gastos del mes y ámbito elegidos; no incluye ahorros ni saldos bancarios. Se oculta al salir de Inicio, al cambiar ámbito o esconder la pestaña y se invalida al recibir un cambio de finanzas. Consulta manual, no se actualiza sola. Los datos financieros nunca se guardan en localStorage.
+7. En móvil, usa la barra inferior; Más abre los módulos restantes. No hay cambios de almacenamiento, reglas de autenticación, RPC o service worker salvo la versión del caché de offline.
+8. El panel reutiliza las consultas de Recordatorios y sus avisos Realtime. Entrar a Inicio puede generar consultas adicionales cuando antes los recordatorios no estaban activos; no añade polling de base de datos ni otra conexión Realtime. El balance manual añade consultas filtradas. Comprueba Usage de Supabase después del uso normal. El panel no usa IA ni servicios de pago. No se cambian las cuotas del proveedor.
+9. Pruebas reales: tema y preferencias separados entre usuarios, navegación móvil y desktop, fechas y hábitos, balance personal/compartido, aviso de pérdida de conexión, Realtime, respaldos, módulos previos y PWA. Si algo falla, restaura archivos de V4.3; no hay migración de base de datos que revertir. No borres datos ni cambies políticas RLS.
+
+Archivos de actualización: index.html, README.md, css/dashboard.css, js/dashboard.js, js/app.js, js/auth.js, js/reminders.js, js/pwa.js, sw.js. Los demás archivos quedan intactos.
