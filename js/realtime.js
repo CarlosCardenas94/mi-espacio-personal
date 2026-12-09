@@ -37,7 +37,7 @@
           const result=await Store.pull(()=>active&&ticket===generation&&(enabled||manual)&&!blocked(k)&&!document.hidden);
           if(ticket!==generation)return;
           if(result==='blocked'&&(enabled||manual))pending.add(k);
-          if(result==='changed') {window.PersonalRefresh();if(current()==='calendar_events')pending.add('calendar_events');}
+          if(result==='changed') {window.PersonalRefresh();window.Reminders?.invalidate('user_data');if(current()==='calendar_events')pending.add('calendar_events');}
         }else{
           if(k!==current()){pending.add(k);continue;}
           const result=await window[descriptors[k][0]].refresh();
@@ -56,13 +56,13 @@
     await detaching;if(!active||!enabled||ticket!==generation||channel)return;
     await db.realtime.setAuth();if(!active||!enabled||ticket!==generation||channel)return;
     const c=db.channel('ne41:user:'+uid,{config:{private:true}});channel=c;
-    c.on('broadcast',{event:'invalidate'},message=>{if(!active||!enabled||ticket!==generation||channel!==c)return;const k=message?.payload?.module;if(!modules.includes(k))return;add(k);failed=false;schedule();label();});
-    c.subscribe(state=>{if(!active||!enabled||ticket!==generation||channel!==c)return;connected=state==='SUBSCRIBED';if(connected){all();failed=false;schedule();}label();});
+    c.on('broadcast',{event:'invalidate'},message=>{if(!active||!enabled||ticket!==generation||channel!==c)return;const k=message?.payload?.module;if(!modules.includes(k))return;add(k);window.Reminders?.invalidate(k);failed=false;schedule();label();});
+    c.subscribe(state=>{if(!active||!enabled||ticket!==generation||channel!==c)return;connected=state==='SUBSCRIBED';if(connected){all();window.Reminders?.reconnect();failed=false;schedule();}label();});
   }catch(_){if(ticket===generation){detach();label();}}}
   function setEnabled(value){enabled=value;try{localStorage.setItem(preference,value?'1':'0');}catch(_){}if(enabled){all();failed=false;connect();schedule();}else{detach();clearTimeout(timer);timer=null;manual=false;pending.clear();failed=false;}label();}
   function wake(){if(!active||!enabled)return;all();failed=false;connect();schedule();label();}
   $('live-enabled').onchange=e=>setEnabled(e.target.checked);
-  $('live-refresh').onclick=()=>{if(!active)return;manual=true;failed=false;all();schedule(0);label();};
+  $('live-refresh').onclick=()=>{if(!active)return;manual=true;failed=false;all();window.Reminders?.reconnect();schedule(0);label();};
   window.addEventListener('hashchange',()=>{if(active&&(enabled||manual)){schedule();label();}});
   document.addEventListener('focusout',()=>{if(active&&wanted().length&&!failed)schedule(100);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;}else wake();});

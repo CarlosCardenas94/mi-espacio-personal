@@ -1,6 +1,6 @@
-/* Nuestro espacio V4.1. Solo se conserva una página pública de error offline. */
+/* Nuestro espacio V4.2. Solo se conserva una página pública de error offline. */
 'use strict';
-const VERSION = '4.1.0';
+const VERSION = '4.2.0';
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'nuestro-espacio-pwa:' + BASE.pathname + ':';
 const CACHE = PREFIX + VERSION;
@@ -38,4 +38,15 @@ self.addEventListener('fetch', event => {
       return fallback || new Response('Sin conexión. Vuelve a abrir Nuestro espacio cuando tengas internet.', {status: 503, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     }
   })());
+});
+
+// Solo avisos genéricos emitidos por la aplicación; nunca abrir URL del mensaje.
+self.addEventListener('notificationclick', event => {
+ if(event.notification.data?.source!=='ne42')return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows){const u=new URL(client.url);if(u.origin===BASE.origin&&NAVIGATIONS.has(u.pathname)){await client.focus();return;}}
+  await self.clients.openWindow(new URL('index.html#recordatorios',BASE).href);
+ })());
 });

@@ -10,8 +10,8 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script defer src="js/pwa.js?v=4.1.0"></script>
-  <link rel="stylesheet" href="css/styles.css?v=4.1.0">
+  <script defer src="js/pwa.js?v=4.2.0"></script>
+  <link rel="stylesheet" href="css/styles.css?v=4.2.0">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js?v=2.2"></script>
   <script defer src="js/reading.js?v=2.2"></script>
@@ -23,8 +23,10 @@
   <script defer src="js/finance.js?v=4.1.0"></script>
   <script defer src="js/habits-core.js?v=3.0"></script>
   <script defer src="js/habits.js?v=4.1.0"></script>
-  <script defer src="js/realtime.js?v=4.1.0"></script>
-  <script defer src="js/auth.js?v=4.1.0"></script>
+  <script defer src="js/realtime.js?v=4.2.0"></script>
+  <script defer src="js/reminders-core.js?v=4.2.0"></script>
+  <script defer src="js/reminders.js?v=4.2.0"></script>
+  <script defer src="js/auth.js?v=4.2.0"></script>
 </head>
 <body>
   <div id="gate" class="gate"><div class="gate-card">
@@ -35,7 +37,7 @@
     <form id="recovery-form" hidden><h2>Nueva contraseña</h2><label>Contraseña nueva (mínimo 12 caracteres)<input id="new-password" type="password" minlength="12" required autocomplete="new-password"></label><button class="primary">Actualizar contraseña</button></form>
     <p class="muted">Los datos de cada perfil son independientes. No se guardan en el repositorio público.</p>
 <div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.1.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.2.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>
@@ -53,6 +55,7 @@
       <a href="#pareja" data-nav="pareja"><span aria-hidden="true">♡</span> En pareja</a>
       <a href="#finanzas" data-nav="finanzas"><span aria-hidden="true">$</span> Finanzas</a>
       <a href="#habitos" data-nav="habitos"><span aria-hidden="true">◎</span> Hábitos</a>
+      <a href="#recordatorios" data-nav="recordatorios"><span aria-hidden="true">◉</span> Recordatorios</a>
       <a href="#personal" data-nav="personal"><span aria-hidden="true">◇</span> Personal</a>
     </nav>
     <div class="sidebar-footer">Tus datos se guardan en Supabase.<br><a href="#personal">Copias de seguridad →</a></div>
@@ -141,12 +144,19 @@
       <div class="panel hab-panel"><div class="section-head"><div><h2 id="hab-heat-title">Mapa de constancia</h2><p>Selecciona un día para consultar su registro. Año de la fecha elegida.</p></div></div><div class="hab-heat-scroll"><div id="hab-heat" class="hab-heat" aria-label="Mapa anual de cumplimiento"></div></div><div class="hab-legend"><span>Sin actividad programada</span><i data-level="none"></i><span>0%</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><span>100%</span></div></div>
       <div class="panel hab-panel"><div class="section-head"><div><h2>Mis hábitos y rachas</h2><p>Las rachas cuentan días programados consecutivos, no días de descanso.</p></div></div><div id="hab-list"></div></div>
     </section>
+    <section id="recordatorios" class="view" aria-labelledby="rem-title" hidden>
+      <div class="page-head"><div><p class="eyebrow">TU AGENDA · V4.2</p><h1 id="rem-title">Recordatorios</h1><p>Lo que tienes pendiente, hoy y en los próximos siete días.</p></div><button type="button" id="rem-refresh">Actualizar</button></div>
+      <div class="metrics rem-metrics"><article class="panel"><p class="muted">Tareas vencidas</p><h2 id="rem-overdue">—</h2></article><article class="panel"><p class="muted">Hoy</p><h2 id="rem-today">—</h2></article><article class="panel"><p class="muted">Próximos 7 días</p><h2 id="rem-upcoming">—</h2></article></div>
+      <article class="panel rem-settings"><h2>Avisos del dispositivo</h2><label class="rem-check"><input type="checkbox" id="rem-enable"> Activar avisos mientras uso la aplicación</label><p id="rem-permission" class="muted"></p><button type="button" id="rem-test" disabled>Enviar aviso de prueba</button><p class="muted">Máximo un aviso general al día por perfil y navegador. No contiene títulos, montos ni notas. Solo se evalúa mientras la aplicación está visible. Hora local: eventos a su hora, hábitos a las 19:00 y otros registros a las 09:00, con 15 minutos de anticipación. Los ajustes son de este navegador.</p></article>
+      <article class="panel"><div class="page-head rem-list-head"><h2>Próximas actividades</h2><label>Mostrar<select id="rem-filter"><option value="all">Todo</option><option value="task">Tareas personales</option><option value="home">Tareas del hogar</option><option value="plan">Planes en pareja</option><option value="event">Calendario</option><option value="bill">Obligaciones previstas</option><option value="habit">Hábitos</option></select></label></div><p id="rem-status" role="status" class="muted"></p><p class="muted">Las obligaciones son previsiones mensuales, no comprobantes de deuda o impago. No se incluyen tareas sin fecha ni compras. Los hábitos solo se muestran el día programado.</p><div id="rem-list"></div></article>
+      <form id="rem-export-form" class="panel" hidden><h2>Programar en tu calendario</h2><p id="rem-export-title"></p><div class="fields"><label>Fecha<input type="date" id="rem-date" min="1900-01-01" max="2100-12-31" required></label><label>Hora local<input type="time" id="rem-time" required></label><label>Anticipación<select id="rem-lead"><option value="0">A la hora</option><option value="5">5 minutos</option><option value="15" selected>15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="1440">1 día</option></select></label></div><label class="rem-check"><input type="checkbox" id="rem-include-title"> Incluir el título real en el archivo (puede quedar visible en tu calendario)</label><p class="muted">Se crea un evento independiente de 15 minutos con alarma solicitada. Importa el archivo .ics y confirma el aviso en tu calendario. Los cambios posteriores en Nuestro espacio no modifican ese evento; evita importarlo dos veces.</p><div class="actions"><button class="primary" type="submit">Descargar recordatorio .ics</button><button type="button" id="rem-cancel">Cancelar</button></div></form>
+    </section>
     <section id="personal" class="view" aria-labelledby="personal-title" hidden>
       <div class="page-head"><div><p class="eyebrow">TU ESPACIO</p><h1 id="personal-title">Mis cosas personales</h1><p>Ideas, objetivos y recordatorios para ti.</p></div></div>
       <div class="dashboard-grid"><article class="panel"><h2>Mis objetivos</h2><label for="goals">¿Qué quieres conseguir?</label><textarea id="goals" rows="8" maxlength="50000" placeholder="Escribe tus metas..."></textarea></article><article class="panel"><h2>Bloc de notas</h2><label for="personal-notes">Ideas y pensamientos</label><textarea id="personal-notes" rows="8" maxlength="50000" placeholder="Escribe aquí..."></textarea></article></div>
       <article class="panel backup"><h2>Copias de seguridad</h2><p>Exporta todos tus libros, tareas, notas y el progreso de Don Quijote. Importa la copia para trasladar tus datos a otro navegador o dispositivo.</p><div class="actions"><button id="export-all" class="primary">Descargar copia JSON</button><button id="import-all">Importar copia JSON</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p class="muted">Los eventos, registros compartidos, finanzas y hábitos tienen su propia exportación en Calendario, En pareja, Finanzas y Hábitos. Los datos se sincronizan con Supabase después de guardarse. Recarga para ver cambios de otro dispositivo. No publiques tus copias JSON ni guardes información sensible.</p></article>
       <article class="panel pwa-settings"><h2>Aplicación e instalación</h2><div class="pwa-panel">
-      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.1.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
+      <div class="pwa-heading"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><strong>Nuestro espacio · V<span data-pwa-version>4.2.0</span></strong><p class="muted" data-pwa-mode>Modo navegador</p></div></div>
       <div class="actions"><button type="button" data-pwa-install>Cómo instalar</button><button type="button" data-pwa-check disabled>Buscar actualización</button></div>
       <div data-pwa-help hidden class="pwa-help"><strong>Instalar en tu dispositivo</strong><p>Android: Chrome → menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio. iPhone: Safari → Compartir → Añadir a pantalla de inicio → Abrir como app web (si aparece). Windows: Edge o Chrome → menú de instalación de aplicaciones.</p></div>
       <p data-pwa-status class="muted" role="status">Comprobando disponibilidad de instalación…</p>

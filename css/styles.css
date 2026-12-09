@@ -20,3 +20,13 @@
 
 /* V4.1: control de sincronización separado del indicador de guardado. */
 .live-panel{flex-wrap:wrap;align-items:center;margin-top:8px}.live-panel label{display:inline-flex;gap:7px;align-items:center;margin:0;font-size:.82rem;white-space:nowrap}.live-panel input[type=checkbox]{width:auto;margin:0}.live-panel #live-status{flex:1 1 230px}.live-panel button{white-space:normal}
+
+/* Centro de recordatorios V4.2 */
+.rem-metrics h2{font-size:1.8rem;margin:.2rem 0;color:var(--green,#315f49)}
+.rem-settings,.rem-list-head,#rem-export-form{margin-bottom:16px}
+.rem-check{display:flex;align-items:center;gap:10px;margin:12px 0}
+.rem-check input{width:auto;flex:none}
+.rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line,#e0ddd4)}
+.rem-row>div{min-width:0;overflow-wrap:anywhere}.rem-row p{margin:4px 0}.rem-row button{flex-shrink:0}.rem-list-head label{min-width:145px}
+#rem-export-form{margin-top:16px}#rem-export-title{overflow-wrap:anywhere}
+@media(max-width:600px){.rem-row{align-items:flex-start;flex-direction:column}.rem-list-head{align-items:stretch}.rem-metrics h2{font-size:1.4rem}}

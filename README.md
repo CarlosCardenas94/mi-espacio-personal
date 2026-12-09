@@ -1,3 +1,29 @@
+# V4.2 — Centro de recordatorios (diciembre de 2026)
+
+Actualización de V4.1 sin cambios SQL, sin funciones Edge, cron, servicios externos de push ni conexiones Realtime adicionales. Conserva las tablas, las políticas RLS, el manifiesto y todos los módulos. El centro es de solo lectura sobre las tablas existentes. No es un sistema de envío push con la aplicación cerrada.
+
+## Instalar desde V4.1
+1. Exporta respaldos privados de ambos perfiles, calendario, finanzas, hábitos y espacio compartido. Guarda los archivos fuera del repositorio. Cierra sesiones y ventanas antiguas.
+2. Descomprime `actualizacion-nuestro-espacio-v4.2.zip` y sube los archivos a la raíz del repositorio conservando rutas. Reemplaza `index.html`, `README.md`, `css/styles.css`, `js/app.js`, `js/auth.js`, `js/realtime.js`, `js/pwa.js`, `sw.js`; añade `js/reminders-core.js` y `js/reminders.js`. No borres otros archivos. No hay SQL nuevo.
+3. Commit: `V4.2 - Centro de recordatorios y avisos del dispositivo`. Espera el despliegue HTTPS. En la PWA busca actualización, guarda cambios, cierra todas sus ventanas y vuelve a abrir. Confirma versión 4.2.0.
+4. Entra en Recordatorios. Pulsa Actualizar. Comprueba los datos de ambos perfiles usando registros ficticios.
+
+## Uso y límites
+- Tareas personales pendientes con fecha y tareas del hogar asignadas al perfil o a Ambos; planes en pareja pendientes. Se incluyen tareas/planes vencidos y próximos siete días. No se incluyen compras ni tareas sin fecha.
+- Eventos de calendario: ocurrencias desde hoy hasta siete días adelante, incluidas recurrencias según V2.3. Obligaciones: vencimientos previstos dentro del intervalo; se ajusta el día al último día del mes según V2.4. No existe control de pago realizado; el aviso no representa deuda ni impago. Hábitos: únicamente los de hoy que todavía no cumplieron la meta.
+- Los avisos del sistema son opcionales por perfil/navegador. Conceder permiso mediante el interruptor y probar el botón. El contenido es genérico, sin títulos, montos, datos personales ni notas. Se intenta como máximo un aviso general diario por perfil/navegador (pestañas simultáneas pueden competir); se evalúa en primer plano, aproximadamente cada minuto, con 15 minutos de anticipación. Eventos a su hora, hábitos a las 19:00, otros a las 09:00. Los horarios usan la zona local del dispositivo. La app no garantiza avisos en segundo plano o cerrada. La prueba manual no cuenta para el límite diario.
+- El centro consulta solo columnas necesarias mediante el cliente autenticado existente; no modifica registros. Se consulta al entrar, activar avisos, volver al primer plano o reconectar, pulsar Actualizar, al cambiar el día y al recibir avisos Realtime de los módulos pertinentes. No hay polling de red por minuto ni canal adicional. Si Realtime se desactiva, pulsa Actualizar para obtener cambios; si una consulta falla se indica que la lista puede estar incompleta y no se emite aviso automático hasta recuperarla.
+- Programar aviso: elige fecha/hora/anticipación, descarga un .ics, impórtalo al calendario elegido y confirma allí la alarma. Se exporta un evento independiente de 15 minutos, con título genérico por defecto. Si decides incluir el título real, ese contenido se compartirá con el calendario de destino. Las alarmas importadas no son compatibles con todos los calendarios; configura el aviso manualmente si hace falta. No se sincroniza después de exportar: debes editar o eliminar el evento externo si cambia la tarea; no importes el mismo aviso varias veces. No se exportan notas ni valores financieros.
+- No se añaden datos privados a la caché de la PWA. El navegador guarda solo preferencias y fecha del último aviso por perfil; la lista se mantiene en memoria y se vacía al salir. Las notificaciones genéricas se intentan cerrar al salir. La autorización de las consultas sigue dependiendo de las políticas RLS instaladas previamente.
+- No es una integración con Google Calendar ni Apple Calendar, ni concede permisos a esos servicios. El calendario receptor controla las alarmas, incluso con la PWA cerrada. No hay gasto adicional de servicios; las lecturas y avisos existentes siguen sujetos a cuotas Free.
+
+## Pruebas y reversión
+Se verificaron sintaxis JS, referencias HTML, cálculos de fechas y filtrado, generación y escape de ICS, incluyendo UTF-8 y fin de mes. El intento de prueba interactiva de Chromium no terminó; probar permisos, importación y privacidad con dos cuentas reales. No se ha conectado a Supabase ni desplegado en GitHub. Para revertir, restaura el código V4.1 desde GitHub, cierra clientes y comprueba el service worker; no se requiere reversión SQL.
+
+---
+
+# Historial de documentación V4.1 y anteriores
+
 # Nuestro espacio V4.1 — Sincronización en tiempo real
 
 Actualización sobre V4.0.0. No requiere plan de pago, nuevo proyecto, Edge Functions ni tablas de negocio nuevas. Mantiene la PWA y el modelo de autenticación existente.
